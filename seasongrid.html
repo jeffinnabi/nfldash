@@ -1,0 +1,3693 @@
+<!doctype html><html><head><script>(function(){try{if(!window.claude&&window.parent!==window){window.claude={use:function(n){var p=window.parent.claude;return p&&p.use?p.use(n):Promise.resolve(null);}};}}catch(e){}})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+<meta charset="UTF-8">
+<title>SeasonGrid 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#F6F5F0;
+  --surface:#FFFFFF;
+  --surface-2:#EBE9E0;
+  --surface-3:#E1DFD3;
+  --border:#DAD7CB;
+  --text:#1C1E19;
+  --text-muted:#63665C;
+  --accent:#2F5233;
+  --accent-strong:#203C24;
+  --accent-soft:#E3EBDF;
+  --gold:#A9812F;
+  --gold-soft:#F2E6C9;
+  --win:#1F7A43;
+  --win-soft:#DCEEDF;
+  --loss:#B23B2E;
+  --loss-soft:#F6DEDA;
+  --flex:#8A7A55;
+  --flex-soft:#EFE8D4;
+  --shadow: 0 1px 2px rgba(28,30,25,.06), 0 8px 24px rgba(28,30,25,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12140F;
+    --surface:#1A1D16;
+    --surface-2:#22261C;
+    --surface-3:#2B2F23;
+    --border:#363B2D;
+    --text:#ECEBE2;
+    --text-muted:#A7AA9B;
+    --accent:#79B27C;
+    --accent-strong:#9CCF9E;
+    --accent-soft:#213222;
+    --gold:#D9B266;
+    --gold-soft:#332A16;
+    --win:#4FB273;
+    --win-soft:#17301F;
+    --loss:#E07863;
+    --loss-soft:#3A211C;
+    --flex:#C2B48D;
+    --flex-soft:#2E2A1B;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12140F;
+  --surface:#1A1D16;
+  --surface-2:#22261C;
+  --surface-3:#2B2F23;
+  --border:#363B2D;
+  --text:#ECEBE2;
+  --text-muted:#A7AA9B;
+  --accent:#79B27C;
+  --accent-strong:#9CCF9E;
+  --accent-soft:#213222;
+  --gold:#D9B266;
+  --gold-soft:#332A16;
+  --win:#4FB273;
+  --win-soft:#17301F;
+  --loss:#E07863;
+  --loss-soft:#3A211C;
+  --flex:#C2B48D;
+  --flex-soft:#2E2A1B;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Public Sans',system-ui,-apple-system,sans-serif;
+  font-size:19px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{
+  font-family:'Oswald',system-ui,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  text-wrap:balance;
+  font-weight:600;
+}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;}
+a{color:inherit;}
+button{font-family:inherit;}
+::selection{background:var(--accent-soft);}
+
+.app{max-width:1180px;margin:0 auto;padding:24px 24px 72px;}
+
+.masthead{
+  display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+  padding-bottom:20px;margin-bottom:22px;border-bottom:4px solid var(--text);
+  flex-wrap:wrap;
+}
+.masthead .brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;}
+.masthead h1{font-size:44px;margin:0;letter-spacing:.01em;}
+.masthead .yr{color:var(--gold);}
+.masthead .tag{font-size:16px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;font-family:'IBM Plex Mono',monospace;}
+
+.tabs{display:flex;gap:6px;margin-bottom:22px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.tab{
+  appearance:none;border:none;background:none;cursor:pointer;color:var(--text-muted);
+  font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:19px;
+  padding:14px 6px;margin-right:30px;border-bottom:4px solid transparent;transition:color .15s,border-color .15s;
+}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--text);border-bottom-color:var(--accent);}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+.view{display:none;}
+.view.active{display:block;}
+
+/* ---- Schedule view layout ---- */
+.sched-layout{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start;}
+.picker{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;}
+@media (max-width:820px){
+  .sched-layout{grid-template-columns:1fr;}
+  .picker{position:static;max-height:none;overflow-y:visible;}
+}
+.conf-label{font-size:14px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin:18px 0 8px;font-family:'IBM Plex Mono',monospace;}
+.conf-label:first-child{margin-top:0;}
+.div-group{margin-bottom:2px;}
+.div-name{font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin:8px 0 5px;}
+.team-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:12px 14px;margin-bottom:6px;cursor:pointer;color:var(--text);
+  font-size:17px;transition:border-color .12s, background .12s;
+}
+.team-btn:hover{border-color:var(--accent);}
+.team-btn.active{background:var(--accent-soft);border-color:var(--accent);font-weight:600;}
+.team-btn .abbr{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:16px;color:var(--text-muted);}
+.team-btn.active .abbr{color:var(--accent-strong);}
+.team-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+
+/* ---- Team header / stat strip ---- */
+.team-head{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:24px 26px;margin-bottom:22px;box-shadow:var(--shadow);
+}
+.team-head-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;}
+.team-head h2{font-size:34px;margin:0 0 4px;}
+.team-head .sub{color:var(--text-muted);font-size:15px;text-transform:uppercase;letter-spacing:.07em;font-family:'IBM Plex Mono',monospace;}
+.record-box{text-align:right;}
+.record-box .num{font-family:'IBM Plex Mono',monospace;font-size:52px;font-weight:600;line-height:1;}
+.record-box .lbl{font-size:14px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-top:5px;}
+
+.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;}
+.stat-chip{
+  background:var(--surface-2);border-radius:8px;padding:10px 14px;font-size:15px;
+  display:flex;align-items:center;gap:7px;color:var(--text-muted);
+}
+.stat-chip b{color:var(--text);font-weight:600;}
+.stat-chip.gold{background:var(--gold-soft);color:var(--gold);}
+.stat-chip.gold b{color:var(--gold);}
+.stat-chip.help{background:var(--win-soft);color:var(--win);}
+.stat-chip.help b{color:var(--win);}
+.stat-chip.hurt{background:var(--loss-soft);color:var(--loss);}
+.stat-chip.hurt b{color:var(--loss);}
+
+/* ---- Game rows ---- */
+.games{display:flex;flex-direction:column;gap:12px;}
+.grow{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:16px 20px;display:grid;grid-template-columns:68px 1fr auto;gap:18px;align-items:center;
+}
+.grow.bye{background:var(--surface-2);border-style:dashed;}
+.wk{
+  font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-muted);text-align:center;
+  border-right:1px solid var(--border);padding-right:12px;
+}
+.wk b{display:block;font-size:24px;color:var(--text);}
+.gmid .opp-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:20px;}
+.gmid .opp-line .ha{font-family:'IBM Plex Mono',monospace;color:var(--text-muted);font-size:16px;}
+.gmid .opp-line .oppname{font-weight:600;}
+.gmid .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.gmid .date{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--text-muted);}
+.badge{font-size:13px;padding:4px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;font-weight:600;}
+.badge.gap-badge{font-family:'IBM Plex Mono',monospace;font-size:14px;padding:5px 12px;}
+.badge.pt{background:var(--gold-soft);color:var(--gold);}
+.badge.intl{background:var(--accent-soft);color:var(--accent-strong);}
+.badge.flex{background:var(--flex-soft);color:var(--flex);}
+.badge.restup{background:var(--win-soft);color:var(--win);}
+.badge.restdn{background:var(--loss-soft);color:var(--loss);}
+.badge.short{background:var(--loss-soft);color:var(--loss);}
+.badge.long{background:var(--win-soft);color:var(--win);}
+.badge.fav{background:var(--win-soft);color:var(--win);font-family:'IBM Plex Mono',monospace;}
+.badge.dog{background:var(--loss-soft);color:var(--loss);font-family:'IBM Plex Mono',monospace;}
+.badge.pk{background:var(--flex-soft);color:var(--flex);font-family:'IBM Plex Mono',monospace;}
+.opp-line .badge{font-size:14px;padding:3px 9px;}
+.bye-lbl{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-size:19px;}
+
+.pick{display:flex;align-items:center;gap:6px;background:var(--surface-2);border-radius:10px;padding:4px;}
+.pick button{
+  appearance:none;border:none;background:none;cursor:pointer;padding:12px 22px;border-radius:8px;
+  font-size:17px;font-weight:600;color:var(--text-muted);white-space:nowrap;transition:background .12s,color .12s;
+}
+.pick button:hover{color:var(--text);}
+.pick button.win-btn.sel{background:var(--win);color:#fff;}
+.pick button.loss-btn.sel{background:var(--loss);color:#fff;}
+.pick button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.pick .clr{color:var(--text-muted);font-size:20px;padding:12px 14px;}
+@media (max-width:600px){
+  .grow{grid-template-columns:40px 1fr;grid-template-rows:auto auto;}
+  .pick{grid-column:1/-1;justify-content:flex-start;margin-top:4px;}
+}
+
+.toolbar{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin:18px 0 8px;flex-wrap:wrap;}
+.share-status{font-size:14px;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;}
+.btn-ghost{
+  appearance:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:10px 16px;font-size:15px;cursor:pointer;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;
+}
+.btn-ghost:hover{border-color:var(--loss);color:var(--loss);}
+.btn-share{
+  appearance:none;background:var(--accent);border:1px solid var(--accent);border-radius:8px;
+  padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer;color:#fff;font-family:'Public Sans',sans-serif;
+  transition:background .12s,opacity .12s;
+}
+.btn-share:hover{background:var(--accent-strong);border-color:var(--accent-strong);}
+.btn-share:disabled{opacity:.55;cursor:default;}
+/* Spreads | Ratings switch inside the Massey tab */
+.btn-ghost.seg.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn-ghost.seg.active:hover{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff;}
+.pane-bar{justify-content:flex-end;margin-bottom:14px;}
+/* Summary tab */
+.sum-sec{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:26px 0 10px;}
+.sum-sec h4{font-family:'Oswald',sans-serif;font-size:20px;margin:0;letter-spacing:.02em;}
+.sum-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface);}
+.sum-table{min-width:520px;width:100%;}
+.sum-table th{cursor:default;position:static;}
+.sum-table tr:last-child td{border-bottom:none;}
+.sum-table td.line{font-family:'IBM Plex Mono',monospace;font-weight:600;}
+.sum-table .muted{color:var(--text-muted);font-size:13px;}
+/* Schedule Adjustments tab */
+.sa-key{font-weight:700;padding:1px 6px;border-radius:5px;}
+.sa-key.good{background:var(--win-soft);color:var(--win);}
+.sa-key.bad{background:var(--loss-soft);color:var(--loss);}
+.sa-row{display:grid;grid-template-columns:270px 1fr 1fr;gap:14px 22px;padding:16px 6px;border-bottom:1px solid var(--border);align-items:start;}
+.sa-row:last-child{border-bottom:none;}
+.sa-team{display:flex;gap:14px;align-items:flex-start;}
+.sa-name{font-weight:600;font-size:18px;}
+.sa-rec{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;margin-top:2px;}
+.sa-stats{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--text-muted);margin-top:6px;line-height:1.55;}
+.sa-col h5{margin:0 0 8px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:600;}
+.sa-chips{display:flex;flex-wrap:wrap;gap:7px;}
+.sa-chip{font-family:'IBM Plex Mono',monospace;font-size:15px;padding:5px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);white-space:nowrap;}
+.sa-chip i{font-style:normal;font-size:12.5px;opacity:.7;margin-left:3px;}
+.sa-chip.strong{background:var(--win-soft);color:var(--win);border-color:transparent;}
+.sa-chip.weak{background:var(--loss-soft);color:var(--loss);border-color:transparent;}
+.sa-none{color:var(--text-muted);font-size:14px;}
+.sa-ties{grid-column:2 / -1;}
+@media (max-width:820px){.sa-row{grid-template-columns:1fr;}.sa-ties{grid-column:auto;}}
+
+/* ---- League board ---- */
+.board-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);}
+table{border-collapse:collapse;width:100%;min-width:760px;}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--border);font-size:16px;white-space:nowrap;}
+th{
+  font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em;font-size:13px;
+  color:var(--text-muted);cursor:pointer;user-select:none;position:sticky;top:0;background:var(--surface);
+}
+th.sorted{color:var(--accent-strong);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface-2);}
+td.num,th.num{font-family:'IBM Plex Mono',monospace;text-align:right;}
+.rank{color:var(--text-muted);font-family:'IBM Plex Mono',monospace;}
+.pill{display:inline-block;font-size:13px;padding:4px 10px;border-radius:99px;font-weight:600;}
+.pill.rec{background:var(--surface-3);}
+.difftag{font-size:14px;color:var(--text-muted);}
+
+/* ---- SOS view ---- */
+.sos-note{font-size:16px;color:var(--text-muted);max-width:64ch;margin-bottom:20px;}
+.sos-bar-track{background:var(--surface-2);border-radius:5px;height:12px;width:100%;overflow:hidden;}
+.sos-bar-fill{height:100%;border-radius:5px;background:var(--accent);}
+
+/* ---- Power ratings ---- */
+.power-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:24px;box-shadow:var(--shadow);}
+.power-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap;}
+.power-head-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.power-head h3{font-size:22px;margin:0;}
+.power-note{font-size:15px;color:var(--text-muted);max-width:64ch;margin:2px 0 18px;}
+.badge-team{
+  border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-family:'Oswald',sans-serif;font-weight:700;letter-spacing:.02em;line-height:1;
+  text-shadow:0 1px 1px rgba(0,0,0,.25);
+}
+.badge-team.lg{width:56px;height:56px;font-size:15px;}
+.badge-team.sm{width:38px;height:38px;font-size:11px;}
+.prow{display:grid;grid-template-columns:44px 56px 1fr auto;gap:16px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--border);}
+.prow:last-child{border-bottom:none;}
+.prank{font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--text-muted);text-align:center;}
+.pname-main{font-weight:600;font-size:18px;}
+.pname-sub{font-size:13px;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;margin-top:2px;}
+.pctrl{display:flex;align-items:center;gap:8px;}
+.pctrl button{
+  appearance:none;width:44px;height:44px;border-radius:9px;border:1px solid var(--border);
+  background:var(--surface-2);font-size:24px;font-weight:700;cursor:pointer;color:var(--text);
+  display:flex;align-items:center;justify-content:center;line-height:1;font-family:'Public Sans',sans-serif;
+}
+.pctrl button:hover{border-color:var(--accent);color:var(--accent-strong);}
+.pctrl button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.prating{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;min-width:70px;text-align:center;}
+.prating.pos{color:var(--win);}
+.prating.neg{color:var(--loss);}
+.prating.zero{color:var(--text-muted);}
+/* Rating value doubles as a text field: same look as the plain number until you touch it, so
+   the +/- buttons and typing a number directly both feel like the same control. */
+.prating-input{
+  width:78px;box-sizing:border-box;background:transparent;color:inherit;
+  border:1px solid transparent;border-radius:7px;padding:4px 2px;-moz-appearance:textfield;
+}
+.prating-input::-webkit-outer-spin-button,.prating-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.prating-input:hover{border-color:var(--border);}
+.prating-input:focus{outline:none;border-color:var(--accent);background:var(--surface-2);}
+@media (max-width:600px){
+  .prow{grid-template-columns:32px 44px 1fr;grid-template-rows:auto auto;row-gap:10px;}
+  .pctrl{grid-column:1/-1;justify-content:flex-start;}
+  .badge-team.lg{width:44px;height:44px;font-size:12px;}
+}
+
+.week-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px;}
+.week-select{
+  font-family:'IBM Plex Mono',monospace;font-size:17px;padding:11px 16px;border-radius:9px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;
+}
+.week-select:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.byes-note{font-size:14px;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;}
+
+.srow{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:12px;}
+.srow-kickoff{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;}
+.badge.day{background:var(--surface-3);color:var(--text-muted);}
+.srow-teams{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;}
+.srow-team{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;}
+.srow-team .tname{white-space:nowrap;}
+.srow-at{color:var(--text-muted);font-family:'IBM Plex Mono',monospace;font-size:15px;}
+.srow-spread{
+  margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:600;
+  color:var(--accent-strong);text-align:center;background:var(--accent-soft);border-radius:9px;padding:10px;
+}
+.srow-spread .dog{color:var(--text-muted);font-weight:500;font-size:16px;}
+.mkt-label{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--text-muted);margin-right:8px;padding:2px 7px;border-radius:5px;
+}
+.mkt-label.book-dk{background:rgba(83,211,55,.16);color:#3F9E2A;}
+.mkt-label.book-fd{background:rgba(30,146,255,.16);color:#1877D1;}
+.mkt-label.book-both{background:var(--surface-3);color:var(--text-muted);}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .mkt-label.book-dk{color:#7BE05F;}
+  :root:not([data-theme="light"]) .mkt-label.book-fd{color:#5CADFF;}
+}
+:root[data-theme="dark"] .mkt-label.book-dk{color:#7BE05F;}
+:root[data-theme="dark"] .mkt-label.book-fd{color:#5CADFF;}
+.srow-market{
+  margin-top:8px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;color:var(--text);
+  background:var(--surface-2);border-radius:9px;padding:9px 10px;
+}
+.mkt-line .dog{color:var(--text-muted);font-weight:500;font-size:14px;}
+.badge.edge-hot{background:var(--gold-soft);color:var(--gold);}
+.badge.edge-warm{background:var(--surface-3);color:var(--text);}
+.badge.edge-cool{background:var(--surface-3);color:var(--text-muted);}
+.srow-neutral{font-size:13px;color:var(--flex);text-align:center;margin-top:8px;font-family:'IBM Plex Mono',monospace;}
+
+/* ---- About ---- */
+</style>
+
+<div class="app">
+  <header class="masthead">
+    <div class="brand">
+      <h1>SeasonGrid<span class="yr"> '26</span></h1>
+      <span class="tag">Interactive Win/Loss Predictor</span>
+    </div>
+    <span class="tag" id="pickCount">0 games picked</span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="sched">Team Schedules</button>
+    <button class="tab" data-view="nfl">NFL</button>
+    <button class="tab" data-view="nflmassey">NFL Massey</button>
+    <button class="tab" data-view="cfb">CFB</button>
+    <button class="tab" data-view="massey">CFB Massey</button>
+    <button class="tab" data-view="summary">Summary</button>
+    <button class="tab" data-view="schedadj">Schedule Adjustments</button>
+  </nav>
+
+  <!-- SCHEDULE VIEW -->
+  <section class="view active" id="view-sched">
+    <div class="sched-layout">
+      <div class="picker" id="picker"></div>
+      <div id="teamPane"></div>
+    </div>
+  </section>
+
+  <!-- NFL VIEW -->
+  <section class="view" id="view-nfl">
+    <div class="power-card">
+      <div class="power-head">
+        <h3>NFL</h3>
+        <div class="power-head-actions">
+          <button class="btn-ghost seg active" id="nflSegSpreads">Spreads</button>
+          <button class="btn-ghost seg" id="nflSegRatings">Ratings</button>
+        </div>
+      </div>
+
+      <div id="nflSpreadsPane">
+        <div class="power-head-actions pane-bar">
+          <span class="share-status" id="nflModelShareStatus"></span>
+          <button class="btn-share" id="nflModelShareBtn">Share LC projection</button>
+          <span class="share-status" id="nflSpreadsShareStatus"></span>
+          <button class="btn-share" id="nflSpreadsShareBtn">Share spreads</button>
+          <div class="week-bar">
+            <label for="weekSelect" class="byes-note">Week</label>
+            <select id="weekSelect" class="week-select"></select>
+          </div>
+        </div>
+        <p class="power-note">Spread = (home rating &minus; away rating) + home-field advantage. Neutral-site games skip the HFA. Negative means the first team's favored. Games are ordered by kickoff &mdash; Thursday night first, Monday night last. Where DraftKings and FanDuel lines have been added for that week, they're shown below your model's line &mdash; one row each when the books disagree (including the rare case where they don't even agree on the favorite), one combined row when they match &mdash; along with how many points your model is off the book and which side that gap favors.</p>
+        <div id="byesLine"></div>
+        <div id="spreadBody"></div>
+      </div>
+
+      <div id="nflRatingsPane" hidden>
+        <div class="power-head-actions pane-bar">
+          <span class="share-status" id="nflPowerShareStatus"></span>
+          <button class="btn-share" id="nflPowerShareBtn">Share rankings</button>
+          <button class="btn-ghost" id="resetRatings">Reset to defaults</button>
+        </div>
+        <p class="power-note">Tap <strong>+</strong> / <strong>&minus;</strong> to nudge a team half a point at a time, or type a number. Ranks and every spread on the Spreads view update instantly. Team colors stand in for logos &mdash; official artwork can't be embedded here.</p>
+        <div id="powerBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CFB VIEW -->
+  <section class="view" id="view-cfb">
+    <div class="power-card">
+      <div class="power-head">
+        <h3>CFB</h3>
+        <div class="power-head-actions">
+          <button class="btn-ghost seg active" id="cfbSegSpreads">Spreads</button>
+          <button class="btn-ghost seg" id="cfbSegRatings">Ratings</button>
+        </div>
+      </div>
+
+      <div id="cfbSpreadsPane">
+        <div class="power-head-actions pane-bar">
+          <span class="share-status" id="cfbSpreadsShareStatus"></span>
+          <button class="btn-share" id="cfbSpreadsShareBtn">Share spreads</button>
+          <div class="week-bar">
+            <label for="cfbWeekSelect" class="byes-note">Week</label>
+            <select id="cfbWeekSelect" class="week-select"></select>
+          </div>
+        </div>
+        <p class="power-note">Same formula as the NFL tab: (home rating &minus; away rating) + home-field advantage, skipped on neutral-site games. Every FBS-vs-FBS matchup shows here, lopsided or not &mdash; the only filter is that both teams have to be in your 138-team list, since a game against an unranked/FCS opponent has no second rating to build a spread from. DraftKings and FanDuel lines appear below the model line where they've been added, the same way as the NFL tab.</p>
+        <div id="cfbByesLine"></div>
+        <div id="cfbSpreadBody"></div>
+      </div>
+
+      <div id="cfbRatingsPane" hidden>
+        <div class="power-head-actions pane-bar">
+          <span class="share-status" id="cfbPowerShareStatus"></span>
+          <button class="btn-share" id="cfbPowerShareBtn">Share top 25</button>
+          <button class="btn-ghost" id="resetCfbRatings">Reset to defaults</button>
+        </div>
+        <p class="power-note">All 138 FBS teams you supplied, ranked live by rating. Tap <strong>+</strong> / <strong>&minus;</strong> to nudge a team half a point at a time, or type a number &mdash; ranks and every spread on the Spreads view update instantly. Badges are generated colors, not team logos or official branding.</p>
+        <div id="cfbPowerBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MASSEY VIEW -->
+  <section class="view" id="view-massey">
+    <div class="power-card">
+      <div class="power-head">
+        <h3>CFB Massey</h3>
+        <div class="power-head-actions">
+          <button class="btn-ghost seg active" id="masseySegSpreads">Spreads</button>
+          <button class="btn-ghost seg" id="masseySegRatings">Ratings</button>
+          <button class="btn-ghost seg" id="masseySegEdges">Edges</button>
+        </div>
+      </div>
+      <p class="power-note">Massey's ratings (masseyratings.com, games through Dec 5, 2026 — includes conference championships) run through the same spread formula as the other tabs: (home rating &minus; away rating) + home-field advantage, with neutral-site games skipping the HFA. The rating used is Massey's <strong>Pwr</strong> power rating &mdash; the one on a points scale &mdash; and the HFA is Massey's own per-team number (about 2.2&ndash;2.4). The small &ldquo;Massey #&rdquo; on each team is its rank on his page, which is sorted by his separate &ldquo;Rat&rdquo; column, so it won't match this tab's order exactly. Week 13 only.</p>
+
+      <div id="masseySpreadsPane">
+        <div class="power-head-actions pane-bar">
+          <div class="week-bar">
+            <label for="masseyWeekSelect" class="byes-note">Week</label>
+            <select id="masseyWeekSelect" class="week-select"></select>
+          </div>
+        </div>
+        <div id="masseySpreadBody"></div>
+      </div>
+
+      <div id="masseyRatingsPane" hidden>
+        <div class="power-head-actions pane-bar">
+          <span class="share-status" id="masseyPowerShareStatus"></span>
+          <button class="btn-share" id="masseyPowerShareBtn">Share top 25</button>
+          <button class="btn-ghost" id="resetMasseyRatings">Reset to Massey</button>
+        </div>
+        <div id="masseyPowerBody"></div>
+      </div>
+
+      <div id="masseyEdgesPane" hidden>
+        <div class="power-head-actions pane-bar">
+          <div class="week-bar">
+            <label for="masseyEdgeMin" class="byes-note">Show</label>
+            <select id="masseyEdgeMin" class="week-select">
+              <option value="3">Gap 3+ pts</option>
+              <option value="2">Gap 2+ pts</option>
+              <option value="0">All games</option>
+            </select>
+          </div>
+        </div>
+        <p class="power-note" id="masseyEdgeNote"></p>
+        <div id="masseyEdgesBody"></div>
+      </div>
+    </div>
+  </section>
+
+    <!-- NFL MASSEY VIEW -->
+  <section class="view" id="view-nflmassey">
+    <div class="power-card">
+      <div class="power-head">
+        <h3>NFL Massey</h3>
+        <div class="power-head-actions">
+          <button class="btn-ghost seg active" id="nflMasseySegSpreads">Spreads</button>
+          <button class="btn-ghost seg" id="nflMasseySegRatings">Ratings</button>
+        </div>
+      </div>
+      <p class="power-note">Massey's NFL ratings (masseyratings.com/nfl/ratings, games through Nov 27, 2026) run through the same spread formula as the other tabs: (home rating &minus; away rating) + home-field advantage, with neutral-site games skipping the HFA. The rating used is Massey's <strong>Pwr</strong> power rating &mdash; the one on a points scale, centered near 0 &mdash; and the HFA is Massey's own per-team number (about 2.0&ndash;2.2). The small &ldquo;Massey #&rdquo; on each team is its rank on his page, which is sorted by his separate &ldquo;Rat&rdquo; column, so it won't match this tab's order exactly. Weeks 9&ndash;18 only.</p>
+
+      <div id="nflMasseySpreadsPane">
+        <div class="power-head-actions pane-bar">
+          <div class="week-bar">
+            <label for="nflMasseyWeekSelect" class="byes-note">Week</label>
+            <select id="nflMasseyWeekSelect" class="week-select"></select>
+          </div>
+        </div>
+        <div id="nflMasseyByesLine"></div>
+        <div id="nflMasseySpreadBody"></div>
+      </div>
+
+      <div id="nflMasseyRatingsPane" hidden>
+        <div class="power-head-actions pane-bar">
+          <span class="share-status" id="nflMasseyPowerShareStatus"></span>
+          <button class="btn-share" id="nflMasseyPowerShareBtn">Share rankings</button>
+          <button class="btn-ghost" id="resetNflMasseyRatings">Reset to Massey</button>
+        </div>
+        <div id="nflMasseyPowerBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY VIEW -->
+  <section class="view" id="view-summary">
+    <div class="power-card">
+      <div class="power-head">
+        <h3>Summary</h3>
+        <div class="power-head-actions">
+          <div class="week-bar">
+            <label for="summarySort" class="byes-note">Sort</label>
+            <select id="summarySort" class="week-select">
+              <option value="order">Game order</option>
+              <option value="gap">Biggest gap first</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p class="power-note">Every spread side by side &mdash; your NFL and CFB models next to the Massey version of each. Lines are from the home team's side. <strong>Gap</strong> is how far Massey's line is from yours and which team Massey likes more than you do (&ldquo;Massey +2.5 on SEA&rdquo; = Massey makes Seattle 2.5 points better off than your model does). The tables use whatever ratings are currently set on each tab, including any you've edited.</p>
+
+      <div class="sum-sec">
+        <h4>NFL &middot; NFL Massey</h4>
+        <div class="week-bar">
+          <label for="summaryNflWeek" class="byes-note">Week</label>
+          <select id="summaryNflWeek" class="week-select"></select>
+        </div>
+      </div>
+      <div id="summaryNflBody"></div>
+
+      <div class="sum-sec">
+        <h4>CFB &middot; CFB Massey</h4>
+        <div class="week-bar">
+          <label for="summaryCfbWeek" class="byes-note">Week</label>
+          <select id="summaryCfbWeek" class="week-select"></select>
+        </div>
+      </div>
+      <div id="summaryCfbBody"></div>
+    </div>
+  </section>
+
+    <!-- SCHEDULE ADJUSTMENTS VIEW -->
+  <section class="view" id="view-schedadj">
+    <div class="power-card">
+      <div class="power-head">
+        <h3>Schedule Adjustments</h3>
+        <div class="power-head-actions">
+          <div class="week-bar">
+            <label for="saSort" class="byes-note">Sort</label>
+            <select id="saSort" class="week-select">
+              <option value="record">Record</option>
+              <option value="winsQ">Best wins (opp win% in wins)</option>
+              <option value="lossesQ">Toughest losses (opp win% in losses)</option>
+              <option value="sos">Toughest schedule so far</option>
+              <option value="name">Team A&ndash;Z</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p class="power-note">Records through games of Oct 26, 2026. Every win and loss is listed with that opponent's <strong>current</strong> record, so you can see who a team really beat. <strong>vs</strong> = home game, <strong>@</strong> = road game, with the score after. <span class="sa-key good">Green</span> = opponent is 60% or better, <span class="sa-key bad">red</span> = 40% or worse. A win over red is a cheap one; a loss to green is an understandable one. The three percentages are the average win% of the opponents in that group (a team's own result against them is included in the opponent's record).</p>
+      <div id="saBody"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// ---------------------------------------------------------------
+// DATA
+// ---------------------------------------------------------------
+const TEAMS = {
+  ARI:{name:"Arizona Cardinals",conf:"NFC",div:"West",bye:14,sos:1,sosLabel:"The Gauntlet (Hardest)",rest:"helped"},
+  ATL:{name:"Atlanta Falcons",conf:"NFC",div:"South",bye:11,sos:13,sosLabel:"Above Average",rest:null},
+  BAL:{name:"Baltimore Ravens",conf:"AFC",div:"North",bye:13,sos:27,sosLabel:"Below Average",rest:null},
+  BUF:{name:"Buffalo Bills",conf:"AFC",div:"East",bye:7,sos:19,sosLabel:"Average",rest:null},
+  CAR:{name:"Carolina Panthers",conf:"NFC",div:"South",bye:5,sos:3,sosLabel:"The Gauntlet",rest:null},
+  CHI:{name:"Chicago Bears",conf:"NFC",div:"North",bye:10,sos:6,sosLabel:"Extremely Difficult",rest:"helped"},
+  CIN:{name:"Cincinnati Bengals",conf:"AFC",div:"North",bye:6,sos:30,sosLabel:"Very Easy",rest:null},
+  CLE:{name:"Cleveland Browns",conf:"AFC",div:"North",bye:11,sos:29,sosLabel:"Easy",rest:null},
+  DAL:{name:"Dallas Cowboys",conf:"NFC",div:"East",bye:14,sos:4,sosLabel:"The Gauntlet",rest:"helped"},
+  DEN:{name:"Denver Broncos",conf:"AFC",div:"West",bye:10,sos:22,sosLabel:"Average",rest:null},
+  DET:{name:"Detroit Lions",conf:"NFC",div:"North",bye:6,sos:32,sosLabel:"Easiest",rest:null},
+  GB:{name:"Green Bay Packers",conf:"NFC",div:"North",bye:11,sos:16,sosLabel:"Above Average",rest:null},
+  HOU:{name:"Houston Texans",conf:"AFC",div:"South",bye:8,sos:7,sosLabel:"Difficult",rest:null},
+  IND:{name:"Indianapolis Colts",conf:"AFC",div:"South",bye:13,sos:24,sosLabel:"Below Average",rest:null},
+  JAX:{name:"Jacksonville Jaguars",conf:"AFC",div:"South",bye:7,sos:18,sosLabel:"Average",rest:null},
+  KC:{name:"Kansas City Chiefs",conf:"AFC",div:"West",bye:5,sos:23,sosLabel:"Below Average",rest:"hurt"},
+  LV:{name:"Las Vegas Raiders",conf:"AFC",div:"West",bye:13,sos:14,sosLabel:"Above Average",rest:null},
+  LAC:{name:"Los Angeles Chargers",conf:"AFC",div:"West",bye:7,sos:12,sosLabel:"Above Average",rest:"hurt"},
+  LAR:{name:"Los Angeles Rams",conf:"NFC",div:"West",bye:11,sos:5,sosLabel:"Extremely Difficult",rest:null},
+  MIA:{name:"Miami Dolphins",conf:"AFC",div:"East",bye:6,sos:2,sosLabel:"The Gauntlet",rest:"hurt"},
+  MIN:{name:"Minnesota Vikings",conf:"NFC",div:"North",bye:6,sos:17,sosLabel:"Average",rest:null},
+  NE:{name:"New England Patriots",conf:"AFC",div:"East",bye:11,sos:21,sosLabel:"Average",rest:null},
+  NO:{name:"New Orleans Saints",conf:"NFC",div:"South",bye:8,sos:31,sosLabel:"Very Easy",rest:null},
+  NYG:{name:"New York Giants",conf:"NFC",div:"East",bye:8,sos:9,sosLabel:"Difficult",rest:null},
+  NYJ:{name:"New York Jets",conf:"AFC",div:"East",bye:13,sos:28,sosLabel:"Easy",rest:null},
+  PHI:{name:"Philadelphia Eagles",conf:"NFC",div:"East",bye:10,sos:26,sosLabel:"Below Average",rest:"hurt"},
+  PIT:{name:"Pittsburgh Steelers",conf:"AFC",div:"North",bye:9,sos:15,sosLabel:"Above Average",rest:"hurt"},
+  SF:{name:"San Francisco 49ers",conf:"NFC",div:"West",bye:8,sos:25,sosLabel:"Below Average",rest:null},
+  SEA:{name:"Seattle Seahawks",conf:"NFC",div:"West",bye:11,sos:11,sosLabel:"Difficult",rest:"helped"},
+  TB:{name:"Tampa Bay Buccaneers",conf:"NFC",div:"South",bye:10,sos:10,sosLabel:"Difficult",rest:null},
+  TEN:{name:"Tennessee Titans",conf:"AFC",div:"South",bye:9,sos:20,sosLabel:"Average",rest:"helped"},
+  WSH:{name:"Washington Commanders",conf:"NFC",div:"East",bye:7,sos:8,sosLabel:"Difficult",rest:null}
+};
+
+// Team colors used for stand-in logo badges (real logo artwork can't be embedded here)
+const TEAM_COLORS = {
+  ARI:{bg:"#97233F",fg:"#FFFFFF"}, ATL:{bg:"#A71930",fg:"#FFFFFF"}, BAL:{bg:"#241773",fg:"#FFFFFF"},
+  BUF:{bg:"#00338D",fg:"#FFFFFF"}, CAR:{bg:"#0085CA",fg:"#101820"}, CHI:{bg:"#0B162A",fg:"#FFFFFF"},
+  CIN:{bg:"#FB4F14",fg:"#000000"}, CLE:{bg:"#472A08",fg:"#FF3C00"}, DAL:{bg:"#041E42",fg:"#FFFFFF"},
+  DEN:{bg:"#FB4F14",fg:"#002244"}, DET:{bg:"#0076B6",fg:"#FFFFFF"}, GB:{bg:"#203731",fg:"#FFB612"},
+  HOU:{bg:"#03202F",fg:"#A71930"}, IND:{bg:"#002C5F",fg:"#FFFFFF"}, JAX:{bg:"#101820",fg:"#D7A22A"},
+  KC:{bg:"#E31837",fg:"#FFB81C"}, LV:{bg:"#000000",fg:"#A5ACAF"}, LAC:{bg:"#0080C6",fg:"#FFC20E"},
+  LAR:{bg:"#003594",fg:"#FFA300"}, MIA:{bg:"#008E97",fg:"#FC4C02"}, MIN:{bg:"#4F2683",fg:"#FFC62F"},
+  NE:{bg:"#002244",fg:"#C60C30"}, NO:{bg:"#101820",fg:"#D3BC8D"}, NYG:{bg:"#0B2265",fg:"#A71930"},
+  NYJ:{bg:"#125740",fg:"#FFFFFF"}, PHI:{bg:"#004C54",fg:"#A5ACAF"}, PIT:{bg:"#FFB612",fg:"#101820"},
+  SF:{bg:"#AA0000",fg:"#B3995D"}, SEA:{bg:"#002244",fg:"#69BE28"}, TB:{bg:"#D50A0A",fg:"#34302B"},
+  TEN:{bg:"#0C2340",fg:"#4B92DB"}, WSH:{bg:"#5A1414",fg:"#FFB612"}
+};
+
+// Power ratings (editable, seeded from user-supplied sheet) + fixed home-field advantage per team
+const POWER_RATINGS_DEFAULT = {
+  SF:6, BUF:5.5, CHI:4.5, KC:4.5, DET:4, DEN:3.5, JAX:3.5, CIN:3, LAR:3, SEA:3, HOU:2.5, MIN:2.5, GB:1.5,
+  DAL:0, TB:-1, PIT:-1.5, CLE:-2.5, NYG:-2.5, CAR:-3, WSH:-3, ATL:-3.5, BAL:-3.5, NE:-3.5, NO:-3.5, NYJ:-4, LAC:-5,
+  PHI:-5.5, LV:-6, TEN:-6.5, IND:-7.5, ARI:-8, MIA:-8
+};
+const HFA = {
+  LAR:1.5, SEA:1.5, BUF:1.5, DET:1.5, BAL:1.5, PHI:1.5, HOU:1.5, DEN:1.5, LAC:1.5, NE:1.5, JAX:1.5, GB:1.5, KC:1.5,
+  SF:1.5, CHI:1.5, CIN:1.5, IND:1.5, DAL:1.5, MIN:1.5, TB:1.5, ATL:1.5, PIT:1.5, NYG:1.5, NO:1.5, CAR:1.5, WSH:1.5,
+  TEN:1.5, LV:1.5, NYJ:1.5, CLE:1.5, ARI:1.5, MIA:1.5
+};
+
+// Real DraftKings & FanDuel lines, keyed "home-away" (home team as designated in GAMES).
+// Home-perspective: positive = home favored by that many, negative = away favored.
+// Cross-checked per game against multiple explicit, price-quoted DK/FD citations (not just a
+// bulk odds table, which turned out to misattribute several books' numbers) as of Aug 29, 2026.
+// Lines move daily — recheck against the actual DK/FanDuel apps before publishing anything close
+// to kickoff. MIN-GB is a genuine case where the two books disagree on who's even favored.
+// Add more weeks here as those lines get posted.
+const MARKET_LINES = {
+  1: {
+    'SEA-NE':  {dk:3.5,  fd:3.5},
+    'LAR-SF':  {dk:3.5,  fd:3.5},
+    'HOU-BUF': {dk:-1.5, fd:-1.5},
+    'IND-BAL': {dk:-3.5, fd:-3.5},
+    'DET-NO':  {dk:7,    fd:7},
+    'TEN-NYJ': {dk:3,    fd:2.5},
+    'PIT-ATL': {dk:3,    fd:3},
+    'JAX-CLE': {dk:7,    fd:7.5},
+    'CAR-CHI': {dk:-2.5, fd:-2.5},
+    'CIN-TB':  {dk:3.5,  fd:3.5},
+    'LAC-ARI': {dk:11.5, fd:10.5},
+    'MIN-GB':  {dk:-1.5, fd:1.5},
+    'LV-MIA':  {dk:3.5,  fd:3.5},
+    'PHI-WSH': {dk:5.5,  fd:5.5},
+    'NYG-DAL': {dk:-2.5, fd:-2.5},
+    'KC-DEN':  {dk:2.5,  fd:2.5}
+  },
+  // Week 4 — read directly off an odds-comparison page with explicit FanDuel/DraftKings
+  // columns (not a bulk table blending books) as of Sept 28, 2026. NYG-ARI is a genuine
+  // split: FanDuel has the Giants favored by 1.5, DraftKings has the Cardinals favored by 1.5.
+  4: {
+    'BUF-NE':  {dk:7,    fd:6.5},
+    'MIN-MIA': {dk:10,   fd:9.5},
+    'CHI-NYJ': {dk:3,    fd:3},
+    'BAL-TEN': {dk:11.5, fd:11.5},
+    'CIN-JAX': {dk:2.5,  fd:1.5},
+    'CLE-PIT': {dk:-2.5, fd:-2.5},
+    'HOU-DAL': {dk:2.5,  fd:2.5},
+    'WSH-IND': {dk:-3,   fd:-3.5},
+    'SF-DEN':  {dk:3,    fd:2.5},
+    'LV-KC':   {dk:-5.5, fd:-4.5},
+    'SEA-LAC': {dk:6.5,  fd:6.5},
+    'NYG-ARI': {dk:-1.5, fd:1.5},
+    'PHI-LAR': {dk:-1.5, fd:-2.5},
+    'CAR-DET': {dk:-3.5, fd:-3},
+    'TB-GB':   {dk:3.5,  fd:3.5},
+    'NO-ATL':  {dk:2.5,  fd:2.5}
+  }
+};
+function marketLineFor(g){
+  const wk = MARKET_LINES[g.week];
+  if (!wk) return null;
+  const v = wk[`${g.home}-${g.away}`];
+  return v || null;
+}
+
+// ---------------------------------------------------------------
+// CFB DATA — power ratings for all 138 tracked FBS teams, from a user-supplied ranking table
+// refreshed as of Nov 2, 2026 (same centered-near-0 scale as the prior update; HFA values are
+// carried over unchanged from that update since this refresh only supplied new ratings, not new
+// HFA numbers). Teams are keyed by their full name (no schedule data, so no short code is needed
+// as an id).
+// ---------------------------------------------------------------
+const CFB_TEAMS_RAW = [
+["Ohio State",27,3],["Miami (Florida)",25.5,1.6],["Notre Dame",25.4,2.2],["Georgia",24.9,2.5],["LSU",24,3],
+["Indiana",23.2,2.6],["Alabama",22.6,3.5],["Texas",21.6,3.4],["Mississippi",18.4,2.5],["Utah",18.2,3],
+["Tennessee",17.3,2.9],["UCLA",17.1,1.5],["Oregon",16.5,1.9],["BYU",15.3,2.8],["Kentucky",15.3,2.7],
+["Nebraska",14.8,2.8],["Arizona",14.7,2.4],["Texas Tech",14.6,2.8],["Wake Forest",14.2,2.5],["Florida",14.1,3.6],
+["Houston",14,1.5],["Missouri",13.5,2.4],["Northwestern",13.4,3],["Oklahoma",13.4,2.7],["Wisconsin",13.4,2],
+["South Carolina",13.3,2.4],["USC",13.2,3.1],["Iowa",12.5,2.1],["Louisville",12,3.3],["SMU",11.9,3.8],
+["Oklahoma State",11.4,3.1],["Texas A&M",11.1,3],["Michigan",11,1.9],["Boise State",10.7,2.9],["Penn State",10.3,2.1],
+["Auburn",9.7,1.3],["Mississippi State",8.6,1.3],["Florida State",7.8,3],["Virginia Tech",7.8,2.5],["Illinois",7.7,2.2],
+["Baylor",7.3,1.9],["Duke",7.2,2.8],["Washington",7.2,3.5],["TCU",7.1,3.3],["Pittsburgh",7,2.5],
+["Cincinnati",6.8,2.8],["UCF",6.7,3.2],["James Madison",6.4,2.7],["New Mexico",6.4,1.4],["Minnesota",5.8,2.8],
+["Kansas State",5.7,3.1],["North Carolina",5.5,2.1],["Oregon State",5.2,3.7],["Clemson",4.7,2.3],["Kansas",4,2.8],
+["Virginia",3.8,1.7],["UTSA",3.3,3.8],["West Virginia",3.2,2.5],["Purdue",3.1,1.9],["Liberty",3,2.4],
+["Memphis",2.8,2.2],["Arizona State",2.6,2],["North Dakota State",2.3,2.5],["North Texas",1.8,2.8],["Arkansas",1.7,0.8],
+["Iowa State",1.6,2.9],["Army",0.7,1.6],["Boston College",0.2,2.4],["Michigan State",0,1.4],["Syracuse",0,2.5],
+["Vanderbilt",-0.3,1.5],["Texas State",-0.6,2.9],["North Carolina State",-0.7,3.4],["South Florida",-1.1,3],["Louisiana Tech",-1.2,3.2],
+["Toledo",-1.9,2.9],["Fresno State",-2,2.5],["Maryland",-2.6,2.3],["Colorado",-3.4,2.9],["Georgia Tech",-3.4,1.1],
+["UNLV",-3.4,2.3],["Western Michigan",-3.5,2.5],["Connecticut",-4,3.5],["Tulsa",-4.1,1.8],["Louisiana-Lafayette",-4.2,2.8],
+["Air Force",-4.6,2.5],["Ohio",-5.1,3.3],["Rutgers",-5.1,1.9],["California",-5.7,2.6],["Navy",-5.8,2.1],
+["Tulane",-6.1,2.7],["Georgia Southern",-6.3,3.4],["Appalachian State",-6.6,3],["Jacksonville State",-7,2.5],["East Carolina",-7.2,2.4],
+["Florida Atlantic",-7.3,2.3],["Stanford",-7.8,2.4],["Georgia State",-8.2,1.3],["Arkansas State",-8.6,3.1],["Nevada",-8.8,2.1],
+["Miami (Ohio)",-9,2.5],["South Alabama",-9.1,2.4],["Utah State",-9.2,2.9],["Wyoming",-10,3.3],["San Diego State",-10.1,2.7],
+["UAB",-10.6,2.8],["Colorado State",-11.1,2],["Washington State",-11.1,2.3],["Florida International",-11.2,2.2],["Temple",-11.9,3.3],
+["Western Kentucky",-12.3,2.6],["Buffalo",-12.4,2.3],["Delaware",-12.6,2.5],["Marshall",-12.6,1.9],["Coastal Carolina",-12.9,2.5],
+["Hawai'i",-13.1,3.8],["Troy",-13.3,1.8],["San Jose State",-13.7,2.1],["New Mexico State",-14,2.2],["Middle Tennessee",-15.2,2.3],
+["Central Michigan",-15.3,2.9],["Rice",-15.4,2.7],["Eastern Michigan",-15.8,1.5],["Old Dominion",-15.8,2.3],["Massachusetts",-16.5,2.1],
+["Southern Mississippi",-16.5,2.5],["Kennesaw State",-16.9,2.5],["Bowling Green",-18.6,0.8],["Missouri State",-18.8,2.5],["Sam Houston State",-19.2,2.5],
+["Kent State",-19.5,2.4],["Ball State",-19.6,3.2],["Louisiana-Monroe",-22.7,3.3],["Charlotte",-24.1,1.1],["Akron",-24.5,2.1],
+["UTEP",-25.1,2.5],["Northern Illinois",-26.1,1.1],["Sacramento State",-32.2,2.5]
+];
+const CFB_TEAMS = {};
+CFB_TEAMS_RAW.forEach(([name,rating,hfa])=>{ CFB_TEAMS[name] = {rating, hfa}; });
+
+// Bumped every time the default rating set is wholesale replaced (v2: switched to Sagarin; v3:
+// switched to the first user-supplied table on the new scale; v4: refreshed ratings as of Sept
+// 25, 2026; v5: refreshed ratings as of Nov 2, 2026) — a browser that had ever saved a manual +/- nudge (even to just one team) had a
+// FULL 138-team snapshot of the OLD defaults in localStorage, which would otherwise silently
+// shadow every new rating on load. The old key is simply abandoned so that stale snapshot stops
+// applying.
+const CFB_RATINGS_KEY = 'seasongrid2026-cfb-ratings-v5';
+let cfbRatings = {};
+CFB_TEAMS_RAW.forEach(([name,rating])=>{ cfbRatings[name]=rating; });
+try{
+  const savedCfb = JSON.parse(localStorage.getItem(CFB_RATINGS_KEY)||'null');
+  if(savedCfb) Object.keys(savedCfb).forEach(name=>{ if(CFB_TEAMS[name]) cfbRatings[name]=savedCfb[name]; });
+}catch(e){}
+function saveCfbRatings(){ try{ localStorage.setItem(CFB_RATINGS_KEY, JSON.stringify(cfbRatings)); }catch(e){} }
+
+// Deterministic color per team (no real logos/branding available for 138 schools) + a short
+// decorative label. Labels aren't unique (e.g. both Miamis truncate the same way) — that's fine
+// since the full team name always sits right next to the badge.
+function cfbHashColor(name){
+  let h = 0;
+  for(let i=0;i<name.length;i++) h = name.charCodeAt(i) + ((h<<5)-h);
+  const hue = Math.abs(h) % 360;
+  return {bg:`hsl(${hue},48%,30%)`, fg:'#FFFFFF'};
+}
+function cfbShortLabel(name){
+  return (name.replace(/[^A-Za-z]/g,'').slice(0,4) || 'CFB').toUpperCase();
+}
+function cfbBadge(name, size){
+  const c = cfbHashColor(name);
+  return `<div class="badge-team ${size}" style="background:${c.bg};color:${c.fg}">${cfbShortLabel(name)}</div>`;
+}
+
+let selectedCfbWeek = 1;
+function cfbSpreadForGame(g){
+  const rh = cfbRatings[g.home], ra = cfbRatings[g.away];
+  const hfa = g.neutral ? 0 : CFB_TEAMS[g.home].hfa;
+  return Math.round(((rh - ra) + hfa) * 10) / 10;
+}
+function cfbMarketLineFor(g){
+  const wk = CFB_MARKET_LINES[g.week];
+  if (!wk) return null;
+  const v = wk[`${g.home}|${g.away}`];
+  return v || null;
+}
+
+// Full 2026 regular season (weeks 1-13) plus week 14 conference championship games set as of Nov 29
+// Week 15 = postseason: CFP first round (campus sites, higher seed hosts) + bowls as they're announced between two teams that both appear in
+// the 138-team list above (games against an unranked/FCS opponent are left out — there's no
+// rating to compute a model line with). [week, home, away, neutral-site-label|null]
+const CFB_RAW_GAMES = [
+[1,'Rutgers','Massachusetts',null],
+[1,'Wake Forest','Akron',null],
+[1,'Georgia Tech','Colorado',null],
+[1,'Illinois','UAB',null],
+[1,'Eastern Michigan','San Jose State',null],
+[1,'Michigan State','Toledo',null],
+[1,'USC','Fresno State',null],
+[1,'Stanford','Miami (Florida)',null],
+[1,'Oklahoma','UTEP',null],
+[1,'Pittsburgh','Miami (Ohio)',null],
+[1,'Cincinnati','Boston College',null],
+[1,'West Virginia','Coastal Carolina',null],
+[1,'James Madison','Liberty',null],
+[1,'Penn State','Marshall',null],
+[1,'Michigan','Western Michigan',null],
+[1,'Duke','Tulane',null],
+[1,'South Carolina','Kent State',null],
+[1,'South Florida','Florida International',null],
+[1,'Ohio State','Ball State',null],
+[1,'Florida','Florida Atlantic',null],
+[1,'Indiana','North Texas',null],
+[1,'Tulsa','Oklahoma State',null],
+[1,'Alabama','East Carolina',null],
+[1,'Mississippi State','Louisiana-Monroe',null],
+[1,'Nebraska','Ohio',null],
+[1,'Texas','Texas State',null],
+[1,'Texas A&M','Missouri State',null],
+[1,'Iowa','Northern Illinois',null],
+[1,'New Mexico','Central Michigan',null],
+[1,'Colorado State','Wyoming',null],
+[1,'California','UCLA',null],
+[1,'Nevada','Western Kentucky',null],
+[1,'Oregon','Boise State',null],
+[1,'Auburn','Baylor','Atlanta, GA (Mercedes-Benz Stadium)'],
+[1,'Houston','Oregon State',null],
+[1,'Troy','Sam Houston State',null],
+[1,'Memphis','Arkansas State',null],
+[1,"Hawai'i",'UNLV',null],
+[1,'LSU','Clemson',null],
+[1,'Washington','Washington State',null],
+[1,'Notre Dame','Wisconsin','Green Bay, WI (Lambeau Field)'],
+[1,'Mississippi','Louisville','Nashville, TN'],
+[1,'Florida State','SMU',null],
+[2,'Kansas','Missouri',null],
+[2,'Boston College','Rutgers',null],
+[2,'Oklahoma State','Oregon',null],
+[2,'Texas A&M','Arizona State',null],
+[2,'Michigan','Oklahoma',null],
+[2,'Temple','Penn State',null],
+[2,'Kansas State','Washington State',null],
+[2,'Virginia Tech','Old Dominion',null],
+[2,'Purdue','Wake Forest',null],
+[2,'Army','South Florida',null],
+[2,'East Carolina','Appalachian State',null],
+[2,'Georgia','Western Kentucky',null],
+[2,'Notre Dame','Rice',null],
+[2,'Kentucky','Alabama',null],
+[2,'BYU','Arizona',null],
+[2,'Washington','Utah State',null],
+[2,'Minnesota','Mississippi State',null],
+[2,'Pittsburgh','UCF',null],
+[2,'Syracuse','California',null],
+[2,'Illinois','Duke',null],
+[2,'Michigan State','Eastern Michigan',null],
+[2,'Connecticut','Maryland',null],
+[2,'Texas State','UTSA',null],
+[2,'UAB','Louisiana-Monroe',null],
+[2,'North Texas','UNLV',null],
+[2,'Vanderbilt','Delaware',null],
+[2,'Boise State','Memphis',null],
+[2,'Florida International','Buffalo',null],
+[2,'Ohio','Jacksonville State',null],
+[2,'Georgia Tech','Tennessee',null],
+[2,'Nebraska','Bowling Green',null],
+[2,'Sam Houston State','Tulsa',null],
+[2,'Tulane','South Alabama',null],
+[2,'Kennesaw State','Georgia State',null],
+[2,'Marshall','Middle Tennessee',null],
+[2,'UCLA','San Diego State',null],
+[2,'Texas','Ohio State',null],
+[2,'LSU','Louisiana Tech',null],
+[2,'Oregon State','Texas Tech',null],
+[2,'Iowa','Iowa State',null],
+[2,'Clemson','Georgia Southern',null],
+[2,'Florida Atlantic','Navy',null],
+[2,'Mississippi','Charlotte',null],
+[2,'Auburn','Southern Mississippi',null],
+[3,'Pittsburgh','Syracuse',null],
+[3,'Wake Forest','Miami (Florida)',null],
+[3,'Texas Tech','Houston',null],
+[3,'Delaware','Coastal Carolina',null],
+[3,'Ohio State','Kent State',null],
+[3,'Arkansas','Georgia',null],
+[3,'Penn State','Buffalo',null],
+[3,'Kansas State','Tulane',null],
+[3,'Iowa State','Bowling Green',null],
+[3,'Kansas','Arizona State','London, England (Wembley Stadium)'],
+[3,'Clemson','North Carolina',null],
+[3,'Minnesota','Akron',null],
+[3,'Texas State','North Texas',null],
+[3,'Wisconsin','Eastern Michigan',null],
+[3,'Vanderbilt','North Carolina State',null],
+[3,'Central Michigan','Wyoming',null],
+[3,'Toledo','Temple',null],
+[3,'Texas A&M','Kentucky',null],
+[3,'Alabama','Florida State',null],
+[3,'Rutgers','USC',null],
+[3,'Louisville','SMU',null],
+[3,'Utah','Utah State',null],
+[3,'Cincinnati','Miami (Ohio)',null],
+[3,'Michigan','UTEP',null],
+[3,'Indiana','Western Kentucky',null],
+[3,'Duke','Stanford',null],
+[3,'Liberty','Ball State',null],
+[3,'Baylor','Louisiana Tech',null],
+[3,'South Carolina','Mississippi State',null],
+[3,'Old Dominion','East Carolina',null],
+[3,'Florida Atlantic','Florida International',null],
+[3,'Appalachian State','Charlotte',null],
+[3,'Missouri State','Marshall',null],
+[3,'Missouri','Troy',null],
+[3,'Auburn','Florida',null],
+[3,'UCF','Georgia State',null],
+[3,'Southern Mississippi','Connecticut',null],
+[3,'Rice','Western Michigan',null],
+[3,'Middle Tennessee','Nevada',null],
+[3,'South Alabama','Ohio',null],
+[3,'Jacksonville State','Georgia Southern',null],
+[3,'Notre Dame','Michigan State',null],
+[3,'Mississippi','LSU',null],
+[3,'Oklahoma','New Mexico',null],
+[3,'Colorado State','BYU',null],
+[3,'West Virginia','Virginia','Charlotte, NC (Bank of America Stadium)'],
+[3,'Northwestern','Colorado',null],
+[3,'Maryland','Virginia Tech',null],
+[3,'Tennessee','Kennesaw State',null],
+[3,'Texas','UTSA',null],
+[3,'TCU','Arkansas State',null],
+[3,'Louisiana-Lafayette','UAB',null],
+[3,'San Diego State','James Madison',null],
+[3,'Arizona','Northern Illinois',null],
+[3,'Sacramento State','North Dakota State',null],
+[3,'UCLA','Purdue',null],
+[3,'San Jose State','Fresno State',null],
+[4,'Coastal Carolina','Liberty',null],
+[4,'Temple','Army',null],
+[4,'UAB','Navy',null],
+[4,'Indiana','Northwestern',null],
+[4,'California','Clemson',null],
+[4,'Ohio State','Illinois',null],
+[4,'Georgia','Oklahoma',null],
+[4,'Purdue','Notre Dame',null],
+[4,'USC','Oregon',null],
+[4,'LSU','Texas A&M',null],
+[4,'Florida','Mississippi',null],
+[4,'Alabama','South Carolina',null],
+[4,'Texas Tech','Sam Houston State',null],
+[4,'Penn State','Wisconsin',null],
+[4,'SMU','Missouri State',null],
+[4,'Washington','Minnesota',null],
+[4,'Iowa State','Utah',null],
+[4,'Michigan','Iowa',null],
+[4,'Georgia Southern','Houston',null],
+[4,'Mississippi State','Missouri',null],
+[4,'Louisville','Wake Forest',null],
+[4,'Virginia','Delaware',null],
+[4,'Auburn','Vanderbilt',null],
+[4,'Baylor','Colorado',null],
+[4,'Cincinnati','Kansas State',null],
+[4,'UCF','TCU',null],
+[4,'West Virginia','Oklahoma State',null],
+[4,'Boston College','Virginia Tech',null],
+[4,'Maryland','UCLA',null],
+[4,'Michigan State','Nebraska',null],
+[4,'Toledo','San Diego State',null],
+[4,'UTSA','Colorado State',null],
+[4,'Western Michigan','Boise State',null],
+[4,'Miami (Ohio)','Connecticut',null],
+[4,'Charlotte','Louisiana-Lafayette',null],
+[4,'Louisiana-Monroe','Florida Atlantic',null],
+[4,'Tulane','Southern Mississippi',null],
+[4,'Bowling Green','South Florida',null],
+[4,'Nevada','Air Force',null],
+[4,'Georgia State','Northern Illinois',null],
+[4,'Akron','UNLV',null],
+[4,'North Carolina State','Appalachian State',null],
+[4,'Kent State','Ball State',null],
+[4,'Sacramento State','Massachusetts',null],
+[4,'Old Dominion','James Madison',null],
+[4,'Tennessee','Texas',null],
+[4,'Kentucky','South Alabama',null],
+[4,'Wyoming',"Hawai'i",null],
+[4,'New Mexico State','New Mexico',null],
+[4,'Miami (Florida)','Central Michigan',null],
+[4,'Arkansas State','Kennesaw State',null],
+[4,'Jacksonville State','Middle Tennessee',null],
+[4,'Washington State','Arizona',null],
+[4,'Utah State','Troy',null],
+[4,'Arkansas','Tulsa',null],
+[4,'UTEP','Oregon State',null],
+[4,'Fresno State','Rice',null],
+[4,'Stanford','Georgia Tech',null],
+[5,'New Mexico State','Western Kentucky',null],
+[5,'Tulsa','North Texas',null],
+[5,'Virginia Tech','Pittsburgh',null],
+[5,'Delaware','Liberty',null],
+[5,'Northwestern','Penn State',null],
+[5,'Iowa','Ohio State',null],
+[5,'Georgia','Vanderbilt',null],
+[5,'North Carolina','Notre Dame',null],
+[5,'Clemson','Miami (Florida)',null],
+[5,'Texas A&M','Arkansas',null],
+[5,'Mississippi State','Alabama',null],
+[5,'Colorado','Texas Tech',null],
+[5,'USC','Washington',null],
+[5,'TCU','BYU',null],
+[5,'SMU','Boston College',null],
+[5,'Tennessee','Auburn',null],
+[5,'Houston','UCF',null],
+[5,'Missouri','Florida',null],
+[5,'North Carolina State','Louisville',null],
+[5,'Florida State','Virginia',null],
+[5,'South Carolina','Kentucky',null],
+[5,'Kansas','Middle Tennessee',null],
+[5,'Arizona State','Baylor',null],
+[5,'Arizona','Cincinnati',null],
+[5,'Iowa State','West Virginia',null],
+[5,'Wake Forest','Stanford',null],
+[5,'Illinois','Purdue',null],
+[5,'Minnesota','Michigan',null],
+[5,'Nebraska','Maryland',null],
+[5,'Wisconsin','Michigan State',null],
+[5,'Charlotte','Memphis',null],
+[5,'Rice','UTSA',null],
+[5,'South Florida','Temple',null],
+[5,'New Mexico','UTEP',null],
+[5,'Central Michigan','Akron',null],
+[5,'Ball State','Toledo',null],
+[5,'Buffalo','Western Michigan',null],
+[5,'Massachusetts','Eastern Michigan',null],
+[5,'Kent State','Ohio',null],
+[5,'Miami (Ohio)','Bowling Green',null],
+[5,'Louisiana Tech','Army',null],
+[5,'Louisiana-Lafayette','Arkansas State',null],
+[5,'Coastal Carolina','Georgia Southern',null],
+[5,'Georgia State','Old Dominion',null],
+[5,'James Madison','Marshall',null],
+[5,'South Alabama','Louisiana-Monroe',null],
+[5,'Connecticut','Syracuse',null],
+[5,'Air Force','Navy',null],
+[5,'UNLV','California',null],
+[5,'North Dakota State','Wyoming',null],
+[5,'Colorado State','Oregon State',null],
+[5,'Boise State','Utah State',null],
+[5,'Rutgers','Indiana',null],
+[5,'Washington State','Fresno State',null],
+[5,'San Diego State','Texas State',null],
+[5,"Hawai'i",'San Jose State',null],
+[6,'Troy','Southern Mississippi',null],
+[6,'Kennesaw State','Jacksonville State',null],
+[6,'Florida International','New Mexico State',null],
+[6,'Liberty','Sam Houston State',null],
+[6,'Western Kentucky','Missouri State',null],
+[6,'UTSA','South Florida',null],
+[6,'Arkansas State','South Alabama',null],
+[6,'Louisville','Florida State',null],
+[6,'Washington','Iowa',null],
+[6,'Utah State','Washington State',null],
+[6,'San Jose State','Wyoming',null],
+[6,'BYU','Iowa State',null],
+[6,'Ohio State','Maryland',null],
+[6,'Alabama','Georgia',null],
+[6,'Nebraska','Indiana',null],
+[6,'Oregon','UCLA',null],
+[6,'Kentucky','LSU',null],
+[6,'Vanderbilt','Mississippi',null],
+[6,'Missouri','Texas A&M',null],
+[6,'Penn State','USC',null],
+[6,'Arkansas','Tennessee',null],
+[6,'Utah','Kansas',null],
+[6,'Kansas State','Houston',null],
+[6,'Virginia','Syracuse',null],
+[6,'Florida','South Carolina',null],
+[6,'Arizona State',"Hawai'i",null],
+[6,'West Virginia','Arizona',null],
+[6,'Oklahoma State','UCF',null],
+[6,'Georgia Tech','Duke',null],
+[6,'Pittsburgh','North Carolina',null],
+[6,'California','Virginia Tech',null],
+[6,'North Carolina State','Wake Forest',null],
+[6,'Michigan State','Illinois',null],
+[6,'Northwestern','Ball State',null],
+[6,'Purdue','Minnesota',null],
+[6,'Temple','Connecticut',null],
+[6,'North Texas','Charlotte',null],
+[6,'East Carolina','Rice',null],
+[6,'Memphis','UAB',null],
+[6,'UTEP','Nevada',null],
+[6,'Bowling Green','Sacramento State',null],
+[6,'Toledo','Buffalo',null],
+[6,'Ohio','Central Michigan',null],
+[6,'Western Michigan','Kent State',null],
+[6,'Massachusetts','Miami (Ohio)',null],
+[6,'Appalachian State','Old Dominion',null],
+[6,'Marshall','Coastal Carolina',null],
+[6,'Georgia Southern','James Madison',null],
+[6,'Louisiana Tech','Louisiana-Lafayette',null],
+[6,'Army','Tulane',null],
+[6,'Notre Dame','Stanford',null],
+[6,'Texas','Oklahoma','Dallas, TX (Cotton Bowl)'],
+[6,'Navy','Tulsa',null],
+[6,'Akron','Eastern Michigan',null],
+[6,'Oregon State','San Diego State',null],
+[6,'UNLV','North Dakota State',null],
+[6,'Northern Illinois','Air Force',null],
+[6,'Fresno State','Boise State',null],
+[7,'Middle Tennessee','Delaware',null],
+[7,'Jacksonville State','Florida International',null],
+[7,'Missouri State','Kennesaw State',null],
+[7,'Sam Houston State','Western Kentucky',null],
+[7,'UAB','East Carolina',null],
+[7,'Old Dominion','Georgia Southern',null],
+[7,'Texas State','Colorado State',null],
+[7,'Tulane','Memphis',null],
+[7,'Purdue','Washington',null],
+[7,'Coastal Carolina','Appalachian State',null],
+[7,'Indiana','Ohio State',null],
+[7,'Georgia','Auburn',null],
+[7,'BYU','Notre Dame',null],
+[7,'Texas','Florida',null],
+[7,'Oregon','Nebraska',null],
+[7,'Miami (Florida)','Florida State',null],
+[7,'LSU','Mississippi State',null],
+[7,'Mississippi','Missouri',null],
+[7,'Oklahoma','Kentucky',null],
+[7,'Tennessee','Alabama',null],
+[7,'Texas Tech','Arizona State',null],
+[7,'Michigan','Penn State',null],
+[7,'SMU','Virginia',null],
+[7,'Colorado','Utah',null],
+[7,'Houston','Oklahoma State',null],
+[7,'Syracuse','Louisville',null],
+[7,'Vanderbilt','Arkansas',null],
+[7,'West Virginia','Cincinnati',null],
+[7,'Kansas State','Kansas',null],
+[7,'Baylor','TCU',null],
+[7,'Virginia Tech','Georgia Tech',null],
+[7,'Duke','North Carolina',null],
+[7,'Boston College','Pittsburgh',null],
+[7,'California','Wake Forest',null],
+[7,'Maryland','Rutgers',null],
+[7,'Michigan State','Northwestern',null],
+[7,'UCLA','Wisconsin',null],
+[7,'Temple','Charlotte',null],
+[7,'UTSA','Navy',null],
+[7,'Rice','Tulsa',null],
+[7,'South Florida','Kent State',null],
+[7,"Hawai'i",'New Mexico',null],
+[7,'Bowling Green','Ball State',null],
+[7,'Buffalo','Massachusetts',null],
+[7,'Central Michigan','Western Michigan',null],
+[7,'Eastern Michigan','Toledo',null],
+[7,'Sacramento State','Ohio',null],
+[7,'Miami (Ohio)','Akron',null],
+[7,'Southern Mississippi','Arkansas State',null],
+[7,'James Madison','Georgia State',null],
+[7,'Louisiana-Lafayette','Troy',null],
+[7,'Louisiana-Monroe','Louisiana Tech',null],
+[7,'Army','Florida Atlantic',null],
+[7,'Wyoming','Northern Illinois',null],
+[7,'Air Force','UNLV',null],
+[7,'Oregon State','Washington State',null],
+[7,'North Dakota State','Nevada',null],
+[7,'UTEP','San Jose State',null],
+[7,'San Diego State','Fresno State',null],
+[8,'Florida International','Middle Tennessee',null],
+[8,'Delaware','Missouri State',null],
+[8,'Marshall','South Alabama',null],
+[8,'Sam Houston State','New Mexico State',null],
+[8,'Appalachian State','James Madison',null],
+[8,'Kennesaw State','Liberty',null],
+[8,'Memphis','East Carolina',null],
+[8,'Virginia','Duke',null],
+[8,'Connecticut','Massachusetts',null],
+[8,'Tulsa','Army',null],
+[8,'Wyoming','Air Force',null],
+[8,'Stanford','North Carolina State',null],
+[8,'Texas','Mississippi',null],
+[8,'Michigan','Indiana',null],
+[8,'Illinois','Oregon',null],
+[8,'Miami (Florida)','Pittsburgh',null],
+[8,'Alabama','Texas A&M',null],
+[8,'Mississippi State','Oklahoma',null],
+[8,'Cincinnati','Texas Tech',null],
+[8,'Wisconsin','USC',null],
+[8,'UCF','BYU',null],
+[8,'SMU','California',null],
+[8,'South Carolina','Tennessee',null],
+[8,'Utah','Houston',null],
+[8,'Minnesota','Iowa',null],
+[8,'Kentucky','Vanderbilt',null],
+[8,'Kansas','Baylor',null],
+[8,'Oklahoma State','Colorado',null],
+[8,'Arizona','Iowa State',null],
+[8,'Arizona State','Kansas State',null],
+[8,'TCU','West Virginia',null],
+[8,'Georgia Tech','Boston College',null],
+[8,'North Carolina','Syracuse',null],
+[8,'Clemson','Virginia Tech',null],
+[8,'Northwestern','Rutgers',null],
+[8,'UCLA','Michigan State',null],
+[8,'Florida Atlantic','Rice',null],
+[8,'Tulane','UTSA',null],
+[8,'Northern Illinois',"Hawai'i",null],
+[8,'Kent State','Akron',null],
+[8,'Ball State','Sacramento State',null],
+[8,'Buffalo','Bowling Green',null],
+[8,'Ohio','Eastern Michigan',null],
+[8,'Toledo','Western Michigan',null],
+[8,'Central Michigan','Miami (Ohio)',null],
+[8,'Southern Mississippi','Louisiana-Lafayette',null],
+[8,'Louisiana Tech','Old Dominion',null],
+[8,'Troy','Louisiana-Monroe',null],
+[8,'Auburn','LSU',null],
+[8,'Navy','North Texas',null],
+[8,'Nevada','San Jose State',null],
+[8,'Washington State','Boise State',null],
+[8,'Colorado State','San Diego State',null],
+[8,'Arkansas State','Georgia State',null],
+[8,'Texas State','Utah State',null],
+[8,'New Mexico','North Dakota State',null],
+[9,'Western Kentucky','Delaware',null],
+[9,'Missouri State','Sam Houston State',null],
+[9,'Middle Tennessee','Kennesaw State',null],
+[9,'New Mexico State','Jacksonville State',null],
+[9,'North Texas','Florida Atlantic',null],
+[9,'James Madison','Troy',null],
+[9,'Charlotte','Tulane',null],
+[9,'UCF','Baylor',null],
+[9,'Sacramento State','Kent State',null],
+[9,'USC','Ohio State',null],
+[9,'Texas','Mississippi State',null],
+[9,'Indiana','Minnesota',null],
+[9,'Oregon','Northwestern',null],
+[9,'North Carolina','Miami (Florida)',null],
+[9,'Mississippi','Auburn',null],
+[9,'Oklahoma','South Carolina',null],
+[9,'Texas Tech','Arizona',null],
+[9,'BYU','Arizona State',null],
+[9,'Penn State','Purdue',null],
+[9,'Syracuse','SMU',null],
+[9,'Nebraska','Washington',null],
+[9,'Cincinnati','Utah',null],
+[9,'Iowa','Wisconsin',null],
+[9,'Arkansas','Missouri',null],
+[9,'Louisville','Stanford',null],
+[9,'Wake Forest','Virginia',null],
+[9,'TCU','Kansas',null],
+[9,'Colorado','Kansas State',null],
+[9,'Iowa State','Oklahoma State',null],
+[9,'North Carolina State','California',null],
+[9,'Duke','Boston College',null],
+[9,'Florida State','Clemson',null],
+[9,'Pittsburgh','Georgia Tech',null],
+[9,'Maryland','Illinois',null],
+[9,'Rutgers','Michigan',null],
+[9,'UCLA','Nevada',null],
+[9,'Fresno State','Oregon State',null],
+[9,'Memphis','Army',null],
+[9,'East Carolina','Temple',null],
+[9,'South Florida','UAB',null],
+[9,'San Jose State','New Mexico',null],
+[9,'Georgia Southern','Appalachian State',null],
+[9,'Georgia State','Coastal Carolina',null],
+[9,'Louisiana-Monroe','Southern Mississippi',null],
+[9,'Old Dominion','Marshall',null],
+[9,'South Alabama','Louisiana Tech',null],
+[9,'Notre Dame','Navy','Foxboro, MA (Gillette Stadium)'],
+[9,'Western Michigan','Bowling Green',null],
+[9,'Air Force','Connecticut',null],
+[9,'Florida','Georgia','Jacksonville, FL (EverBank Stadium)'],
+[9,'Utah State','Colorado State',null],
+[9,'North Dakota State','UTEP',null],
+[9,'Liberty','Florida International',null],
+[9,'San Diego State','Washington State',null],
+[9,'Boise State','Texas State',null],
+[9,'UNLV','Northern Illinois',null],
+[10,'Akron','Ohio',null],
+[10,'Miami (Ohio)','Buffalo',null],
+[10,'Massachusetts','Ball State',null],
+[10,'Eastern Michigan','Central Michigan','Detroit, MI (Ford Field)'],
+[10,'Sacramento State','Toledo',null],
+[10,'Florida Atlantic','UTSA',null],
+[10,'Southern Mississippi','James Madison',null],
+[10,'SMU','Virginia Tech',null],
+[10,'East Carolina','South Florida',null],
+[10,'Illinois','Nebraska',null],
+[10,'Nevada','New Mexico',null],
+[10,'Arizona','TCU',null],
+[10,'Ohio State','Oregon',null],
+[10,'Mississippi','Georgia',null],
+[10,'Missouri','Texas',null],
+[10,'LSU','Alabama',null],
+[10,'South Carolina','Texas A&M',null],
+[10,'Florida','Oklahoma',null],
+[10,'Texas Tech','West Virginia',null],
+[10,'Utah','BYU',null],
+[10,'Washington','Penn State',null],
+[10,'Tennessee','Kentucky',null],
+[10,'Northwestern','Iowa',null],
+[10,'Houston','Cincinnati',null],
+[10,'Georgia Tech','Louisville',null],
+[10,'Auburn','Arkansas',null],
+[10,'Mississippi State','Vanderbilt',null],
+[10,'Kansas','UCF',null],
+[10,'Arizona State','Colorado',null],
+[10,'Baylor','Iowa State',null],
+[10,'Kansas State','Oklahoma State',null],
+[10,'Syracuse','Clemson',null],
+[10,'North Carolina State','Duke',null],
+[10,'Boston College','Florida State',null],
+[10,'Michigan','Michigan State',null],
+[10,'Minnesota','UCLA',null],
+[10,'Purdue','Maryland',null],
+[10,'Wisconsin','Rutgers',null],
+[10,'UAB','Charlotte',null],
+[10,'North Texas','Rice',null],
+[10,'Tulane','Tulsa',null],
+[10,'UTEP',"Hawai'i",null],
+[10,'San Jose State','Northern Illinois',null],
+[10,'Appalachian State','Georgia State',null],
+[10,'Coastal Carolina','Old Dominion',null],
+[10,'Georgia Southern','Marshall',null],
+[10,'Louisiana-Lafayette','South Alabama',null],
+[10,'Troy','Louisiana Tech',null],
+[10,'Connecticut','North Carolina',null],
+[10,'Arkansas State','Louisiana-Monroe',null],
+[10,'Kennesaw State','Delaware',null],
+[10,'Navy','Temple',null],
+[10,'Middle Tennessee','Western Kentucky',null],
+[10,'Florida International','Missouri State',null],
+[10,'New Mexico State','Liberty',null],
+[10,'Colorado State','Boise State',null],
+[10,'Jacksonville State','Sam Houston State',null],
+[10,'Notre Dame','Miami (Florida)',null],
+[10,'Army','Air Force',null],
+[10,'Utah State','Fresno State',null],
+[10,'Oregon State','Texas State',null],
+[10,'UNLV','Wyoming',null],
+[11,'Akron','Western Michigan',null],
+[11,'Bowling Green','Kent State',null],
+[11,'Miami (Ohio)','Ohio',null],
+[11,'Ball State','Buffalo',null],
+[11,'Central Michigan','Sacramento State',null],
+[11,'Toledo','Massachusetts',null],
+[11,'South Florida','Memphis',null],
+[11,'Louisiana-Monroe','Louisiana-Lafayette',null],
+[11,'Pittsburgh','Florida State',null],
+[11,'UCLA','Illinois',null],
+[11,'Colorado','Houston',null],
+[11,'Ohio State','Northwestern',null],
+[11,'Georgia','Missouri',null],
+[11,'LSU','Texas',null],
+[11,'Indiana','USC',null],
+[11,'Oregon','Michigan',null],
+[11,'Miami (Florida)','Duke',null],
+[11,'Oklahoma','Mississippi',null],
+[11,'Texas A&M','Tennessee',null],
+[11,'Vanderbilt','Alabama',null],
+[11,'Oklahoma State','Texas Tech',null],
+[11,'BYU','Baylor',null],
+[11,'Penn State','Minnesota',null],
+[11,'SMU','Wake Forest',null],
+[11,'Michigan State','Washington',null],
+[11,'Arizona','Utah',null],
+[11,'Iowa','Purdue',null],
+[11,'North Carolina','Louisville',null],
+[11,'Virginia','California',null],
+[11,'UCF','Arizona State',null],
+[11,'Iowa State','Cincinnati',null],
+[11,'West Virginia','Kansas',null],
+[11,'TCU','Kansas State',null],
+[11,'Arkansas','South Carolina',null],
+[11,'Kentucky','Florida',null],
+[11,'Mississippi State','Auburn',null],
+[11,'Clemson','Georgia Tech',null],
+[11,'Virginia Tech','Stanford',null],
+[11,'North Carolina State','Syracuse',null],
+[11,'Maryland','Wisconsin',null],
+[11,'Rutgers','Nebraska',null],
+[11,'Charlotte','East Carolina',null],
+[11,'Tulsa','Florida Atlantic',null],
+[11,'UTSA','North Texas',null],
+[11,'Rice','Tulane',null],
+[11,'Temple','UAB',null],
+[11,'Northern Illinois','Nevada',null],
+[11,'UTEP','Wyoming',null],
+[11,'Marshall','Appalachian State',null],
+[11,'Coastal Carolina','Arkansas State',null],
+[11,'Georgia State','Georgia Southern',null],
+[11,'Louisiana Tech','Southern Mississippi',null],
+[11,'South Alabama','Troy',null],
+[11,'Connecticut','James Madison',null],
+[11,'Sam Houston State','Kennesaw State',null],
+[11,'Missouri State','New Mexico State',null],
+[11,'Delaware','Florida International',null],
+[11,'Notre Dame','Boston College',null],
+[11,'Western Kentucky','Jacksonville State',null],
+[11,'Liberty','Middle Tennessee',null],
+[11,'Texas State','Fresno State',null],
+[11,'Boise State','Oregon State',null],
+[11,'Air Force','San Jose State',null],
+[11,'New Mexico','UNLV',null],
+[11,'San Diego State','Utah State',null],
+[11,'Washington State','Colorado State',null],
+[11,"Hawai'i",'North Dakota State',null],
+[12,'Ohio','Ball State',null],
+[12,'Western Michigan','Eastern Michigan',null],
+[12,'Kent State','Miami (Ohio)',null],
+[12,'Massachusetts','Akron',null],
+[12,'Buffalo','Central Michigan',null],
+[12,'Temple','Rice',null],
+[12,'UCF','Iowa State',null],
+[12,'Duke','Clemson',null],
+[12,'Toledo','Bowling Green',null],
+[12,'Michigan State','Oregon',null],
+[12,'Air Force','UTEP',null],
+[12,'Nebraska','Ohio State',null],
+[12,'South Carolina','Georgia',null],
+[12,'Texas','Arkansas',null],
+[12,'Washington','Indiana',null],
+[12,'Miami (Florida)','Virginia Tech',null],
+[12,'Tennessee','LSU',null],
+[12,'Oklahoma','Texas A&M',null],
+[12,'Baylor','Texas Tech',null],
+[12,'USC','Maryland',null],
+[12,'Kansas','BYU',null],
+[12,'Penn State','Rutgers',null],
+[12,'TCU','Utah',null],
+[12,'Illinois','Iowa',null],
+[12,'West Virginia','Houston',null],
+[12,'Missouri','Kentucky',null],
+[12,'Louisville','Pittsburgh',null],
+[12,'Virginia','North Carolina',null],
+[12,'Florida','Vanderbilt',null],
+[12,'Kansas State','Arizona',null],
+[12,'Cincinnati','Colorado',null],
+[12,'Arizona State','Oklahoma State',null],
+[12,'Florida State','North Carolina State',null],
+[12,'California','Stanford',null],
+[12,'Boston College','Syracuse',null],
+[12,'Georgia Tech','Wake Forest',null],
+[12,'Michigan','UCLA',null],
+[12,'Minnesota','Northwestern',null],
+[12,'Purdue','Wisconsin',null],
+[12,'Tulsa','Charlotte',null],
+[12,'Florida Atlantic','South Florida',null],
+[12,'Tulane','North Texas',null],
+[12,'UAB','UTSA',null],
+[12,'Nevada',"Hawai'i",null],
+[12,'Appalachian State','Louisiana-Monroe',null],
+[12,'Louisiana Tech','Arkansas State',null],
+[12,'Louisiana-Lafayette','Coastal Carolina',null],
+[12,'Troy','Georgia Southern',null],
+[12,'Marshall','Georgia State',null],
+[12,'Southern Mississippi','South Alabama',null],
+[12,'Army','East Carolina',null],
+[12,'Navy','Memphis',null],
+[12,'Liberty','Western Kentucky',null],
+[12,'Jacksonville State','Missouri State',null],
+[12,'Sam Houston State','Middle Tennessee',null],
+[12,'New Mexico State','Delaware',null],
+[12,'Kennesaw State','Florida International',null],
+[12,'Connecticut','Old Dominion',null],
+[12,'North Dakota State','Northern Illinois',null],
+[12,'Texas State','Washington State',null],
+[12,'San Jose State','UNLV',null],
+[12,'Notre Dame','SMU',null],
+[12,'Fresno State','Colorado State',null],
+[12,'Wyoming','New Mexico',null],
+[12,'Boise State','San Diego State',null],
+[12,'Oregon State','Utah State',null],
+[13,'Western Michigan','Miami (Ohio)',null],
+[13,'Eastern Michigan','Kent State',null],
+[13,'Texas Tech','TCU',null],
+[13,'East Carolina','Florida Atlantic',null],
+[13,'Memphis','Temple',null],
+[13,'South Florida','Tulane',null],
+[13,'Mississippi','Mississippi State',null],
+[13,'Iowa','Nebraska',null],
+[13,'Akron','Buffalo',null],
+[13,'Ohio','Toledo',null],
+[13,'South Alabama','Appalachian State',null],
+[13,'Florida State','Florida',null],
+[13,'San Jose State','North Dakota State',null],
+[13,'Texas A&M','Texas',null],
+[13,'Wisconsin','Minnesota',null],
+[13,'Utah','West Virginia',null],
+[13,'Georgia','Georgia Tech',null],
+[13,'Syracuse','Notre Dame',null],
+[13,'Indiana','Purdue',null],
+[13,'Oregon','Washington',null],
+[13,'Miami (Florida)','Boston College',null],
+[13,'Arkansas','LSU',null],
+[13,'Missouri','Oklahoma',null],
+[13,'Alabama','Auburn',null],
+[13,'UCLA','USC',null],
+[13,'BYU','Cincinnati',null],
+[13,'Maryland','Penn State',null],
+[13,'Stanford','SMU',null],
+[13,'Vanderbilt','Tennessee',null],
+[13,'Houston','Baylor',null],
+[13,'Kentucky','Louisville',null],
+[13,'Virginia Tech','Virginia',null],
+[13,'Clemson','South Carolina',null],
+[13,'Arizona','Arizona State',null],
+[13,'Colorado','UCF',null],
+[13,'Oklahoma State','Kansas',null],
+[13,'Iowa State','Kansas State',null],
+[13,'Wake Forest','Duke',null],
+[13,'North Carolina','North Carolina State',null],
+[13,'California','Pittsburgh',null],
+[13,'Northwestern','Illinois',null],
+[13,'Rutgers','Michigan State',null],
+[13,'Wyoming','Connecticut',null],
+[13,'UTSA','Tulsa',null],
+[13,'Rice','Army',null],
+[13,'Charlotte','Navy',null],
+[13,'North Texas','UAB',null],
+[13,'Northern Illinois','UTEP',null],
+[13,'James Madison','Coastal Carolina',null],
+[13,'Georgia Southern','Louisiana Tech',null],
+[13,'Georgia State','Louisiana-Lafayette',null],
+[13,'Louisiana-Monroe','Marshall',null],
+[13,'Old Dominion','Southern Mississippi',null],
+[13,'Ohio State','Michigan',null],
+[13,'Ball State','Central Michigan',null],
+[13,'Bowling Green','Massachusetts',null],
+[13,'Western Kentucky','Kennesaw State',null],
+[13,'Missouri State','Liberty',null],
+[13,'Florida International','Sam Houston State',null],
+[13,'Middle Tennessee','New Mexico State',null],
+[13,'Arkansas State','Troy',null],
+[13,'Delaware','Jacksonville State',null],
+[13,'New Mexico','Air Force',null],
+[13,'UNLV','Nevada',null],
+[13,"Hawai'i",'Sacramento State',null],
+[14,'Utah','Texas Tech','Arlington, TX (AT&T Stadium) · Big 12 Championship'],
+[14,'Liberty','Jacksonville State',null],
+[14,'Boise State','San Diego State',null],
+[14,'Georgia Southern','Louisiana Tech','Sun Belt Championship · host not yet announced'],
+[14,'Miami (Florida)','Wake Forest','Charlotte, NC (Bank of America Stadium) · ACC Championship'],
+[14,'Toledo','Buffalo','Detroit, MI (Ford Field) · MAC Championship'],
+[14,'Georgia','Texas','Atlanta, GA (Mercedes-Benz Stadium) · SEC Championship'],
+[14,'UTSA','North Texas',null],
+[14,'Indiana','UCLA','Indianapolis, IN (Lucas Oil Stadium) · Big Ten Championship'],
+[15,'Texas','Boise State',null],
+[15,'BYU','Indiana',null],
+[15,'Tennessee','Iowa',null],
+[15,'Miami (Florida)','Texas Tech',null],
+[15,'Miami (Ohio)','Delaware','Bayamón, PR (Loubriel Stadium) · Puerto Rico Bowl, Dec 22']
+];
+const CFB_GAMES = CFB_RAW_GAMES.map((g,i)=>({ id:'cg'+i, week:g[0], home:g[1], away:g[2], neutral:g[3] }));
+
+// Real DraftKings & FanDuel lines for the games above, keyed "home|away". Same home-perspective
+// convention as NFL's MARKET_LINES (positive = home favored). Only the marquee games where an
+// explicit, price-quoted citation from that specific book was found are included here — CFB's
+// Week 1 slate is ~40 games deep and most (especially lopsided non-conference openers) weren't
+// individually verified the way every NFL line was. An entry may carry just `dk` or just `fd`
+// when only one book was confirmed. As of Aug 30, 2026.
+const CFB_MARKET_LINES = {
+  1: {
+    'Oregon|Boise State':          {dk:24.5},
+    'LSU|Clemson':                 {dk:10.5},
+    'Notre Dame|Wisconsin':        {dk:20.5},
+    'Mississippi|Louisville':      {dk:6.5,  fd:6.5},
+    'Florida State|SMU':           {dk:-2.5, fd:-2.5},
+    'Auburn|Baylor':               {dk:7.5,  fd:7.5},
+    'Stanford|Miami (Florida)':    {dk:-23.5,fd:-23.5}
+  }
+};
+// Format a home-perspective line (+ = home favored) as "TEAM -X (OPP +X)" — shared by the
+// model spread and the market line so they always read the same way.
+function fmtLineHtml(lineHome, home, away){
+  if (lineHome === 0) return `PICK'EM`;
+  if (lineHome > 0) return `${home} ${fmtSigned(-lineHome)} <span class="dog">(${away} ${fmtSigned(lineHome)})</span>`;
+  return `${away} ${fmtSigned(lineHome)} <span class="dog">(${home} ${fmtSigned(-lineHome)})</span>`;
+}
+// One sportsbook's line for a game, plus how far the model is from it and toward whom.
+function bookRow(label, cls, bookLine, g, modelLineHome){
+  const lineHtml = fmtLineHtml(bookLine, g.home, g.away);
+  const edge = Math.round((modelLineHome - bookLine) * 10) / 10; // + => model likes home more than the book does
+  const edgeTeam = edge >= 0 ? g.home : g.away;
+  const edgeAmt = Math.abs(edge);
+  const edgeCls = edgeAmt >= 3 ? 'edge-hot' : edgeAmt >= 1 ? 'edge-warm' : 'edge-cool';
+  const edgeHtml = edgeAmt < 0.05
+    ? `<span class="badge ${edgeCls}">Model matches ${label}</span>`
+    : `<span class="badge ${edgeCls}">Model ${fmtSigned(edgeAmt)} on ${edgeTeam}</span>`;
+  return `
+    <div class="srow-market">
+      <span class="mkt-label book-${cls}">${label}</span>
+      <span class="mkt-line">${lineHtml}</span>
+      ${edgeHtml}
+    </div>`;
+}
+
+// [week, home, away, date(iso|null), day|null, primetime-label|null, neutral-site-label|null]
+const RAW_GAMES = [
+[1,'SEA','NE','2026-09-09','Wed','Season Opener',null],
+[1,'LAR','SF','2026-09-10','Thu','International Series','Melbourne, Australia'],
+[1,'NYG','DAL','2026-09-13','Sun','SNF',null],
+[1,'KC','DEN','2026-09-14','Mon','MNF',null],
+[1,'HOU','BUF','2026-09-13','Sun',null,null],
+[1,'LV','MIA','2026-09-13','Sun',null,null],
+[1,'TEN','NYJ','2026-09-13','Sun',null,null],
+[1,'IND','BAL','2026-09-13','Sun',null,null],
+[1,'CIN','TB','2026-09-13','Sun',null,null],
+[1,'JAX','CLE','2026-09-13','Sun',null,null],
+[1,'PIT','ATL','2026-09-13','Sun',null,null],
+[1,'LAC','ARI','2026-09-13','Sun',null,null],
+[1,'PHI','WSH','2026-09-13','Sun',null,null],
+[1,'CAR','CHI','2026-09-13','Sun',null,null],
+[1,'DET','NO','2026-09-13','Sun',null,null],
+[1,'MIN','GB','2026-09-13','Sun',null,null],
+
+[2,'BUF','DET','2026-09-17','Thu','TNF',null],
+[2,'SF','MIA','2026-09-20','Sun',null,null],
+[2,'NE','PIT','2026-09-20','Sun',null,null],
+[2,'NYJ','GB','2026-09-20','Sun',null,null],
+[2,'BAL','NO','2026-09-20','Sun',null,null],
+[2,'HOU','CIN','2026-09-20','Sun',null,null],
+[2,'TB','CLE','2026-09-20','Sun',null,null],
+[2,'KC','IND','2026-09-20','Sun',null,null],
+[2,'DEN','JAX','2026-09-20','Sun',null,null],
+[2,'TEN','PHI','2026-09-20','Sun',null,null],
+[2,'LAC','LV','2026-09-20','Sun',null,null],
+[2,'DAL','WSH','2026-09-20','Sun',null,null],
+[2,'LAR','NYG','2026-09-21','Mon','MNF',null],
+[2,'CHI','MIN','2026-09-20','Sun',null,null],
+[2,'ATL','CAR','2026-09-20','Sun',null,null],
+[2,'ARI','SEA','2026-09-20','Sun',null,null],
+
+[3,'BUF','LAC','2026-09-27','Sun',null,null],
+[3,'MIA','KC','2026-09-27','Sun',null,null],
+[3,'JAX','NE','2026-09-27','Sun',null,null],
+[3,'DET','NYJ','2026-09-27','Sun',null,null],
+[3,'DAL','BAL','2026-09-27','Sun','International Series','Rio de Janeiro, Brazil'],
+[3,'PIT','CIN','2026-09-27','Sun',null,null],
+[3,'CLE','CAR','2026-09-27','Sun',null,null],
+[3,'IND','HOU','2026-09-27','Sun',null,null],
+[3,'NYG','TEN','2026-09-27','Sun',null,null],
+[3,'DEN','LAR','2026-09-27','Sun',null,null],
+[3,'NO','LV','2026-09-27','Sun',null,null],
+[3,'CHI','PHI','2026-09-28','Mon','MNF',null],
+[3,'WSH','SEA','2026-09-27','Sun',null,null],
+[3,'GB','ATL','2026-09-24','Thu','TNF',null],
+[3,'TB','MIN','2026-09-27','Sun',null,null],
+[3,'SF','ARI','2026-09-27','Sun',null,null],
+
+[4,'BUF','NE','2026-10-04','Sun',null,null],
+[4,'MIN','MIA','2026-10-04','Sun',null,null],
+[4,'CHI','NYJ','2026-10-04','Sun',null,null],
+[4,'BAL','TEN','2026-10-04','Sun',null,null],
+[4,'CIN','JAX','2026-10-04','Sun',null,null],
+[4,'CLE','PIT','2026-10-01','Thu','TNF',null],
+[4,'HOU','DAL','2026-10-04','Sun',null,null],
+[4,'WSH','IND','2026-10-04','Sun','International Series','London, England'],
+[4,'SF','DEN','2026-10-04','Sun',null,null],
+[4,'LV','KC','2026-10-04','Sun',null,null],
+[4,'SEA','LAC','2026-10-04','Sun',null,null],
+[4,'NYG','ARI','2026-10-04','Sun',null,null],
+[4,'PHI','LAR','2026-10-04','Sun',null,null],
+[4,'CAR','DET','2026-10-04','Sun',null,null],
+[4,'TB','GB','2026-10-04','Sun',null,null],
+[4,'NO','ATL','2026-10-05','Mon','MNF',null],
+
+[5,'LAR','BUF','2026-10-12','Mon','MNF',null],
+[5,'MIA','CIN','2026-10-11','Sun',null,null],
+[5,'NE','LV','2026-10-11','Sun',null,null],
+[5,'ATL','BAL','2026-10-11','Sun',null,null],
+[5,'NYJ','CLE','2026-10-11','Sun',null,null],
+[5,'PIT','IND','2026-10-11','Sun',null,null],
+[5,'TEN','HOU','2026-10-11','Sun',null,null],
+[5,'JAX','PHI','2026-10-11','Sun','International Series','London, England'],
+[5,'LAC','DEN','2026-10-11','Sun',null,null],
+[5,'DAL','TB','2026-10-08','Thu','TNF',null],
+[5,'WSH','NYG','2026-10-11','Sun',null,null],
+[5,'GB','CHI','2026-10-11','Sun',null,null],
+[5,'ARI','DET','2026-10-11','Sun',null,null],
+[5,'NO','MIN','2026-10-11','Sun',null,null],
+[5,'SEA','SF','2026-10-11','Sun',null,null],
+
+[6,'LV','BUF','2026-10-18','Sun',null,null],
+[6,'NE','NYJ','2026-10-18','Sun',null,null],
+[6,'CLE','BAL','2026-10-18','Sun',null,null],
+[6,'TB','PIT','2026-10-18','Sun',null,null],
+[6,'JAX','HOU','2026-10-18','Sun','International Series','London, England (Wembley Stadium)'],
+[6,'IND','TEN','2026-10-18','Sun',null,null],
+[6,'DEN','SEA','2026-10-15','Thu','TNF',null],
+[6,'KC','LAC','2026-10-18','Sun',null,null],
+[6,'GB','DAL','2026-10-18','Sun',null,null],
+[6,'NYG','NO','2026-10-18','Sun',null,null],
+[6,'PHI','CAR','2026-10-18','Sun',null,null],
+[6,'SF','WSH','2026-10-19','Mon','MNF',null],
+[6,'ATL','CHI','2026-10-18','Sun',null,null],
+[6,'LAR','ARI','2026-10-18','Sun',null,null],
+
+[7,'NYJ','MIA','2026-10-25','Sun',null,null],
+[7,'CHI','NE','2026-10-22','Thu','TNF',null],
+[7,'BAL','CIN','2026-10-25','Sun',null,null],
+[7,'TEN','CLE','2026-10-25','Sun',null,null],
+[7,'NO','PIT','2026-10-25','Sun','International Series','Paris (Stade de France)'],
+[7,'HOU','NYG','2026-10-25','Sun',null,null],
+[7,'MIN','IND','2026-10-25','Sun',null,null],
+[7,'ARI','DEN','2026-10-25','Sun',null,null],
+[7,'LV','LAR','2026-10-25','Sun',null,null],
+[7,'PHI','DAL','2026-10-26','Mon','MNF',null],
+[7,'DET','GB','2026-10-25','Sun',null,null],
+[7,'ATL','SF','2026-10-25','Sun',null,null],
+[7,'CAR','TB','2026-10-25','Sun',null,null],
+[7,'SEA','KC','2026-10-25','Sun',null,null],
+
+[8,'BUF','BAL','2026-11-01','Sun',null,null],
+[8,'MIA','NE','2026-11-01','Sun',null,null],
+[8,'NYJ','LV','2026-11-01','Sun',null,null],
+[8,'CIN','TEN','2026-11-01','Sun',null,null],
+[8,'PIT','CLE','2026-11-01','Sun',null,null],
+[8,'JAX','IND','2026-11-01','Sun',null,null],
+[8,'DEN','KC','2026-11-01','Sun',null,null],
+[8,'LAR','LAC','2026-11-01','Sun',null,null],
+[8,'DAL','ARI','2026-11-01','Sun',null,null],
+[8,'WSH','PHI','2026-11-01','Sun','SNF',null],
+[8,'SEA','CHI','2026-11-02','Mon','MNF',null],
+[8,'DET','MIN','2026-11-01','Sun',null,null],
+[8,'GB','CAR','2026-10-29','Thu','TNF',null],
+[8,'TB','ATL','2026-11-01','Sun',null,null],
+
+[9,'MIN','BUF','2026-11-09','Mon','MNF',null],
+[9,'MIA','DET','2026-11-08','Sun',null,null],
+[9,'NE','GB','2026-11-08','Sun',null,null],
+[9,'KC','NYJ','2026-11-08','Sun',null,null],
+[9,'BAL','JAX','2026-11-05','Thu','TNF',null],
+[9,'ATL','CIN','2026-11-08','Sun','International Series','Madrid, Spain'],
+[9,'NO','CLE','2026-11-08','Sun',null,null],
+[9,'LAC','HOU','2026-11-08','Sun',null,null],
+[9,'IND','DAL','2026-11-08','Sun',null,null],
+[9,'CAR','DEN','2026-11-08','Sun',null,null],
+[9,'SF','LV','2026-11-08','Sun',null,null],
+[9,'PHI','NYG','2026-11-08','Sun',null,null],
+[9,'WSH','LAR','2026-11-08','Sun',null,null],
+[9,'CHI','TB','2026-11-08','Sun',null,null],
+[9,'SEA','ARI','2026-11-08','Sun',null,null],
+
+[10,'NYJ','BUF','2026-11-15','Sun',null,null],
+[10,'IND','MIA','2026-11-15','Sun',null,null],
+[10,'DET','NE','2026-11-15','Sun','International Series','Munich, Germany'],
+[10,'BAL','LAC','2026-11-16','Mon','MNF',null],
+[10,'CIN','PIT','2026-11-15','Sun',null,null],
+[10,'CLE','HOU','2026-11-15','Sun',null,null],
+[10,'TEN','JAX','2026-11-15','Sun',null,null],
+[10,'LV','SEA','2026-11-15','Sun',null,null],
+[10,'DAL','SF','2026-11-15','Sun',null,null],
+[10,'NYG','WSH','2026-11-12','Thu','TNF',null],
+[10,'GB','MIN','2026-11-15','Sun',null,null],
+[10,'ATL','KC','2026-11-15','Sun',null,null],
+[10,'NO','CAR','2026-11-15','Sun',null,null],
+[10,'ARI','LAR','2026-11-15','Sun',null,null],
+
+[11,'BUF','MIA','2026-11-22','Sun',null,null],
+[11,'LAC','NYJ','2026-11-22','Sun',null,null],
+[11,'CAR','BAL','2026-11-22','Sun',null,null],
+[11,'WSH','CIN','2026-11-23','Mon','MNF',null],
+[11,'PHI','PIT','2026-11-22','Sun',null,null],
+[11,'HOU','IND','2026-11-19','Thu','TNF',null],
+[11,'NYG','JAX','2026-11-22','Sun',null,null],
+[11,'DAL','TEN','2026-11-22','Sun',null,null],
+[11,'DEN','LV','2026-11-22','Sun',null,null],
+[11,'CHI','NO','2026-11-22','Sun',null,null],
+[11,'DET','TB','2026-11-22','Sun',null,null],
+[11,'SF','MIN','2026-11-22','Sun','International Series','Mexico City, Mexico'],
+[11,'KC','ARI','2026-11-22','Sun',null,null],
+
+[12,'BUF','KC','2026-11-26','Thu','Thanksgiving · Night',null],
+[12,'DET','CHI','2026-11-26','Thu','Thanksgiving',null],
+[12,'DAL','PHI','2026-11-26','Thu','Thanksgiving',null],
+[12,'MIA','NYJ','2026-11-29','Sun',null,null],
+[12,'LAC','NE','2026-11-29','Sun',null,null],
+[12,'HOU','BAL','2026-11-29','Sun',null,null],
+[12,'CIN','NO','2026-11-29','Sun',null,null],
+[12,'CLE','LV','2026-11-29','Sun',null,null],
+[12,'PIT','DEN','2026-11-27','Fri','Friday Night',null],
+[12,'IND','NYG','2026-11-29','Sun',null,null],
+[12,'JAX','TEN','2026-11-29','Sun',null,null],
+[12,'LAR','GB','2026-11-25','Wed','Wednesday Night',null],
+[12,'ARI','WSH','2026-11-29','Sun',null,null],
+[12,'MIN','ATL','2026-11-29','Sun',null,null],
+[12,'TB','CAR','2026-11-30','Mon','MNF',null],
+[12,'SF','SEA','2026-11-29','Sun',null,null],
+
+[13,'NE','BUF','2026-12-06','Sun',null,null],
+[13,'DEN','MIA','2026-12-06','Sun',null,null],
+[13,'CLE','CIN','2026-12-06','Sun',null,null],
+[13,'PIT','HOU','2026-12-06','Sun',null,null],
+[13,'CHI','JAX','2026-12-06','Sun',null,null],
+[13,'TEN','WSH','2026-12-06','Sun',null,null],
+[13,'TB','LAC','2026-12-06','Sun',null,null],
+[13,'SEA','DAL','2026-12-07','Mon','MNF',null],
+[13,'NYG','SF','2026-12-06','Sun',null,null],
+[13,'ARI','PHI','2026-12-06','Sun',null,null],
+[13,'ATL','DET','2026-12-06','Sun',null,null],
+[13,'NO','GB','2026-12-06','Sun',null,null],
+[13,'MIN','CAR','2026-12-06','Sun',null,null],
+[13,'LAR','KC','2026-12-03','Thu','TNF',null],
+
+[14,'GB','BUF','2026-12-13','Sun',null,null],
+[14,'MIA','CHI','2026-12-13','Sun',null,null],
+[14,'NE','MIN','2026-12-10','Thu','TNF',null],
+[14,'NYJ','DEN','2026-12-13','Sun',null,null],
+[14,'BAL','TB','2026-12-13','Sun',null,null],
+[14,'CIN','KC','2026-12-13','Sun',null,null],
+[14,'CLE','ATL','2026-12-13','Sun',null,null],
+[14,'JAX','PIT','2026-12-14','Mon','MNF',null],
+[14,'WSH','HOU','2026-12-13','Sun',null,null],
+[14,'PHI','IND','2026-12-13','Sun',null,null],
+[14,'DET','TEN','2026-12-13','Sun',null,null],
+[14,'LV','LAC','2026-12-13','Sun',null,null],
+[14,'SEA','NYG','2026-12-13','Sun',null,null],
+[14,'CAR','NO','2026-12-13','Sun',null,null],
+[14,'SF','LAR','2026-12-13','Sun',null,null],
+
+[15,'BUF','CHI','2026-12-19','Sat',null,null],
+[15,'GB','MIA','2026-12-20','Sun',null,null],
+[15,'KC','NE','2026-12-21','Mon','MNF',null],
+[15,'ARI','NYJ','2026-12-20','Sun',null,null],
+[15,'PIT','BAL','2026-12-20','Sun',null,null],
+[15,'CAR','CIN','2026-12-20','Sun',null,null],
+[15,'NYG','CLE','2026-12-20','Sun',null,null],
+[15,'HOU','JAX','2026-12-20','Sun',null,null],
+[15,'TEN','IND','2026-12-20','Sun',null,null],
+[15,'LV','DEN','2026-12-20','Sun',null,null],
+[15,'LAC','SF','2026-12-17','Thu','TNF',null],
+[15,'LAR','DAL','2026-12-20','Sun',null,null],
+[15,'PHI','SEA','2026-12-19','Sat',null,null],
+[15,'WSH','ATL','2026-12-20','Sun',null,null],
+[15,'MIN','DET','2026-12-20','Sun',null,null],
+[15,'TB','NO','2026-12-20','Sun',null,null],
+
+[16,'DEN','BUF','2026-12-25','Fri','Christmas Day',null],
+[16,'PHI','HOU','2026-12-24','Thu','TNF',null],
+[16,'CHI','GB','2026-12-25','Fri','Christmas Day',null],
+[16,'SEA','LAR','2026-12-25','Fri','Christmas Day',null],
+[16,'MIA','LAC','2026-12-27','Sun',null,null],
+[16,'NYJ','NE','2026-12-27','Sun',null,null],
+[16,'BAL','CLE','2026-12-27','Sun',null,null],
+[16,'DAL','JAX','2026-12-27','Sun',null,null],
+[16,'LV','TEN','2026-12-27','Sun',null,null],
+[16,'NO','ARI','2026-12-27','Sun',null,null],
+[16,'KC','SF','2026-12-27','Sun',null,null],
+[16,'DET','NYG','2026-12-28','Mon','MNF',null],
+[16,'IND','CIN','2026-12-27','Sun','Flex · TBD',null],
+[16,'PIT','CAR','2026-12-27','Sun','Flex · TBD',null],
+[16,'MIN','WSH','2026-12-27','Sun','Flex · TBD',null],
+[16,'ATL','TB','2026-12-27','Sun','Flex · TBD',null],
+
+[17,'CIN','BAL','2026-12-31','Thu','TNF',null],
+[17,'GB','HOU','2027-01-04','Mon','MNF',null],
+[17,'MIA','BUF','2027-01-03','Sun',null,null],
+[17,'NYJ','MIN','2027-01-03','Sun',null,null],
+[17,'TEN','PIT','2027-01-03','Sun',null,null],
+[17,'CLE','IND','2027-01-03','Sun',null,null],
+[17,'ARI','LV','2027-01-03','Sun',null,null],
+[17,'DAL','NYG','2027-01-03','Sun',null,null],
+[17,'SF','PHI','2027-01-03','Sun',null,null],
+[17,'CHI','DET','2027-01-03','Sun',null,null],
+[17,'ATL','NO','2027-01-03','Sun',null,null],
+[17,'CAR','SEA','2027-01-03','Sun',null,null],
+[17,'NE','DEN','2027-01-03','Sun','Flex · TBD',null],
+[17,'JAX','WSH','2027-01-03','Sun','Flex · TBD',null],
+[17,'LAC','KC','2027-01-03','Sun','Flex · TBD',null],
+[17,'TB','LAR','2027-01-03','Sun','Flex · TBD',null],
+
+[18,'BUF','NYJ','2027-01-10','Sun','Flex · TBD',null],
+[18,'NE','MIA','2027-01-10','Sun','Flex · TBD',null],
+[18,'BAL','PIT','2027-01-10','Sun','Flex · TBD',null],
+[18,'CIN','CLE','2027-01-10','Sun','Flex · TBD',null],
+[18,'HOU','TEN','2027-01-10','Sun','Flex · TBD',null],
+[18,'IND','JAX','2027-01-10','Sun','Flex · TBD',null],
+[18,'DEN','LAC','2027-01-10','Sun','Flex · TBD',null],
+[18,'WSH','DAL','2027-01-10','Sun','Flex · TBD',null],
+[18,'NYG','PHI','2027-01-10','Sun','Flex · TBD',null],
+[18,'MIN','CHI','2027-01-10','Sun','Flex · TBD',null],
+[18,'GB','DET','2027-01-10','Sun','Flex · TBD',null],
+[18,'CAR','ATL','2027-01-10','Sun','Flex · TBD',null],
+[18,'NO','TB','2027-01-10','Sun','Flex · TBD',null],
+[18,'ARI','SF','2027-01-10','Sun','Flex · TBD',null],
+[18,'LAR','SEA','2027-01-10','Sun','Flex · TBD',null],
+[18,'KC','LV','2027-01-10','Sun','Flex · TBD',null]
+];
+
+const GAMES = RAW_GAMES.map((g,i)=>({
+  id:'g'+i, week:g[0], home:g[1], away:g[2], date:g[3], day:g[4],
+  primetime:g[5], neutral:g[6],
+  isFlex: (g[5]||'').indexOf('Flex')>-1
+}));
+
+// ---------------------------------------------------------------
+// STATE (picks persisted in localStorage) : { [gameId]: winnerAbbr }
+// ---------------------------------------------------------------
+const STORE_KEY='seasongrid2026-picks';
+let picks={};
+try{ picks = JSON.parse(localStorage.getItem(STORE_KEY)||'{}'); }catch(e){ picks={}; }
+function savePicks(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(picks)); }catch(e){} }
+
+const RATINGS_KEY='seasongrid2026-ratings-nov24';
+let ratings = {...POWER_RATINGS_DEFAULT};
+try{
+  const saved = JSON.parse(localStorage.getItem(RATINGS_KEY)||'null');
+  if(saved) ratings = {...POWER_RATINGS_DEFAULT, ...saved};
+}catch(e){}
+function saveRatings(){ try{ localStorage.setItem(RATINGS_KEY, JSON.stringify(ratings)); }catch(e){} }
+
+let selectedWeek = 1;
+
+// ---------------------------------------------------------------
+// DERIVED: per-team ordered game list + rest days
+// ---------------------------------------------------------------
+const byTeam = {};
+Object.keys(TEAMS).forEach(t=>byTeam[t]=[]);
+GAMES.forEach(g=>{
+  byTeam[g.home].push({...g, opp:g.away, isHome:true});
+  byTeam[g.away].push({...g, opp:g.home, isHome:false});
+});
+Object.keys(byTeam).forEach(t=> byTeam[t].sort((a,b)=>a.week-b.week));
+
+// nominal fallback date per week (Sunday of that week) for rest math when a real date isn't fixed
+function nominalDate(week){
+  const map={1:'2026-09-13',2:'2026-09-20',3:'2026-09-27',4:'2026-10-04',5:'2026-10-11',
+    6:'2026-10-18',7:'2026-10-25',8:'2026-11-01',9:'2026-11-08',10:'2026-11-15',
+    11:'2026-11-22',12:'2026-11-29',13:'2026-12-06',14:'2026-12-13',15:'2026-12-20',
+    16:'2026-12-27',17:'2027-01-03',18:'2027-01-10'};
+  return map[week];
+}
+const DAY_MS = 86400000;
+function gameCalcDate(g){ return new Date((g.date || nominalDate(g.week))+'T12:00:00'); }
+
+// restDays[teamAbbr][gameId] = integer days since that team's previous game (null if first game)
+const restDays = {};
+Object.keys(byTeam).forEach(t=>{
+  restDays[t]={};
+  let prev=null;
+  byTeam[t].forEach(g=>{
+    const d = gameCalcDate(g);
+    restDays[t][g.id] = prev ? Math.round((d-prev)/DAY_MS) : null;
+    prev = d;
+  });
+});
+
+// restEdge[gameId] = {home:+/-days advantage, away:+/-days advantage} relative to opponent
+const restEdge = {};
+GAMES.forEach(g=>{
+  const hr = restDays[g.home][g.id], ar = restDays[g.away][g.id];
+  if(hr==null || ar==null){ restEdge[g.id]=null; return; }
+  const diff = hr-ar; // positive => home has more rest
+  restEdge[g.id] = { home: diff, away: -diff };
+});
+
+// ---------------------------------------------------------------
+// COMPUTED RECORDS (recompute any time a pick changes)
+// ---------------------------------------------------------------
+function computeRecord(team){
+  let w=0,l=0,decided=0;
+  byTeam[team].forEach(g=>{
+    const winner = picks[g.id];
+    if(winner){ decided++; if(winner===team) w++; else l++; }
+  });
+  return {w,l,decided,remain:17-decided};
+}
+
+// ---------------------------------------------------------------
+// RENDER: team picker
+// ---------------------------------------------------------------
+let selectedTeam = 'KC';
+const picker = document.getElementById('picker');
+function renderPicker(){
+  const confs=['AFC','NFC'];
+  const divOrder=['East','North','South','West'];
+  let html='';
+  confs.forEach(conf=>{
+    html+=`<div class="conf-label">${conf}</div>`;
+    divOrder.forEach(div=>{
+      const teams = Object.keys(TEAMS).filter(t=>TEAMS[t].conf===conf && TEAMS[t].div===div).sort();
+      html+=`<div class="div-group"><div class="div-name">${conf} ${div}</div>`;
+      teams.forEach(t=>{
+        const rec = computeRecord(t);
+        const recStr = rec.decided? `${rec.w}-${rec.l}`:'—';
+        html+=`<button class="team-btn ${t===selectedTeam?'active':''}" data-team="${t}">
+          <span>${TEAMS[t].name}</span>
+          <span class="abbr">${recStr}</span>
+        </button>`;
+      });
+      html+='</div>';
+    });
+  });
+  picker.innerHTML = html;
+  picker.querySelectorAll('.team-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{ selectedTeam=btn.dataset.team; renderAll(); });
+  });
+}
+
+// ---------------------------------------------------------------
+// RENDER: team pane
+// ---------------------------------------------------------------
+const teamPane = document.getElementById('teamPane');
+function restBadges(team, g){
+  const badges=[];
+  const rd = restDays[team][g.id];
+  if(rd!=null){
+    if(rd<=4) badges.push(`<span class="badge short">Short week · ${rd}d rest</span>`);
+    else if(rd>=9) badges.push(`<span class="badge long">Extra rest · ${rd}d</span>`);
+  }
+  const edge = restEdge[g.id];
+  if(edge){
+    const mine = g.isHome? edge.home : edge.away;
+    if(mine>=3) badges.push(`<span class="badge restup">+${mine} rest edge</span>`);
+    else if(mine<=-3) badges.push(`<span class="badge restdn">&minus;${-mine} rest edge</span>`);
+  }
+  return badges.join('');
+}
+function fmtDate(g){
+  if(!g.date) return `${g.day||'TBD'} · date TBD`;
+  const d=new Date(g.date+'T12:00:00');
+  const opts={month:'short',day:'numeric'};
+  return `${g.day}, ${d.toLocaleDateString('en-US',opts)}`;
+}
+function renderTeamPane(){
+  const t = selectedTeam, info = TEAMS[t];
+  const rec = computeRecord(t);
+  const games = byTeam[t];
+
+  let statChips = `
+    <div class="stat-chip">Bye <b>Week ${info.bye}</b></div>
+    <div class="stat-chip">SOS <b>#${info.sos}</b> of 32</div>
+    <div class="stat-chip gold">${info.sosLabel}</div>`;
+  if(info.rest==='helped') statChips += `<div class="stat-chip help">Rest-favored schedule (Sharp)</div>`;
+  if(info.rest==='hurt') statChips += `<div class="stat-chip hurt">Rest-disadvantaged schedule (Sharp)</div>`;
+
+  let rowsHtml='';
+  for(let wk=1; wk<=18; wk++){
+    if(wk===info.bye){
+      rowsHtml+=`<div class="grow bye"><div class="wk">WK<b>${wk}</b></div><div class="bye-lbl">Bye week</div><div></div></div>`;
+      continue;
+    }
+    const g = games.find(x=>x.week===wk);
+    if(!g) continue;
+    const oppInfo = TEAMS[g.opp];
+    const haLabel = g.neutral ? 'N' : (g.isHome? 'vs':'@');
+    let badges='';
+    if(g.primetime) badges+= g.isFlex? `<span class="badge flex">${g.primetime}</span>` : `<span class="badge pt">${g.primetime}</span>`;
+    if(g.neutral) badges+=`<span class="badge intl">${g.neutral}</span>`;
+    badges += restBadges(t,g);
+
+    const winner = picks[g.id];
+    const winSel = winner===t ? 'sel':'';
+    const lossSel = winner===g.opp ? 'sel':'';
+
+    rowsHtml+=`
+      <div class="grow">
+        <div class="wk">WK<b>${wk}</b></div>
+        <div class="gmid">
+          <div class="opp-line"><span class="ha">${haLabel}</span><span class="oppname">${oppInfo.name}</span>${teamSpreadBadge(t,g)}</div>
+          <div class="meta"><span class="date">${fmtDate(g)}</span>${badges}</div>
+        </div>
+        <div class="pick">
+          <button class="win-btn ${winSel}" data-game="${g.id}" data-result="me">Win</button>
+          <button class="loss-btn ${lossSel}" data-game="${g.id}" data-result="opp">Loss</button>
+          <button class="clr" data-game="${g.id}" data-result="clear" title="Clear pick">&times;</button>
+        </div>
+      </div>`;
+  }
+
+  teamPane.innerHTML = `
+    <div class="team-head">
+      <div class="team-head-top">
+        <div>
+          <h2>${info.name}</h2>
+          <div class="sub">${info.conf} ${info.div}</div>
+        </div>
+        <div class="record-box">
+          <div class="num">${rec.decided? rec.w+'-'+rec.l : '0-0'}</div>
+          <div class="lbl">${rec.remain} games left</div>
+        </div>
+      </div>
+      <div class="stat-row">${statChips}</div>
+    </div>
+    <div class="toolbar">
+      <span class="share-status" id="shareStatus"></span>
+      <button class="btn-share" id="shareBtn">Share record</button>
+      <button class="btn-ghost" id="resetTeam">Reset this team's picks</button>
+    </div>
+    <div class="games">${rowsHtml}</div>
+  `;
+
+  teamPane.querySelectorAll('.pick button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const gid = btn.dataset.game;
+      const g = GAMES.find(x=>x.id===gid);
+      const result = btn.dataset.result;
+      if(result==='clear'){ delete picks[gid]; }
+      else if(result==='me'){ picks[gid] = selectedTeam; }
+      else { picks[gid] = (g.home===selectedTeam? g.away : g.home); }
+      savePicks();
+      renderAll();
+    });
+  });
+  document.getElementById('resetTeam').addEventListener('click',()=>{
+    if(!confirm(`Clear all picks for the ${info.name}? Games shared with other teams will clear for them too.`)) return;
+    byTeam[t].forEach(g=>delete picks[g.id]);
+    savePicks(); renderAll();
+  });
+  document.getElementById('shareBtn').addEventListener('click', ()=> shareTeamImage(t));
+}
+
+// ---------------------------------------------------------------
+// RENDER: power ratings + spreads
+// ---------------------------------------------------------------
+function fmtSigned(n){
+  const v = Math.abs(n);
+  const s = (v % 1 === 0) ? v.toFixed(0) : v.toFixed(1);
+  return n > 0 ? '+'+s : n < 0 ? '−'+s : s;
+}
+// Plain ASCII number for a rating <input>'s value — fmtSigned's '+' and '−' (U+2212, not a
+// regular hyphen) are for display only and would confuse both the user's typing and parseFloat.
+function fmtEditable(n){
+  const v = Math.round(n*10)/10;
+  return (v % 1 === 0) ? String(v) : v.toFixed(1);
+}
+// Plain magnitude, no sign — for displaying the size of a model/book gap, where the direction
+// is already called out separately (e.g. "Model +2 on KC").
+function fmtMag(n){
+  const v = Math.abs(n);
+  return (v % 1 === 0) ? v.toFixed(0) : v.toFixed(1);
+}
+function teamBadge(t, size){
+  const c = TEAM_COLORS[t] || {bg:'#666',fg:'#fff'};
+  return `<div class="badge-team ${size}" style="background:${c.bg};color:${c.fg}">${t}</div>`;
+}
+// Shared by the Point Spreads tab and the per-team schedule rows so both always agree.
+// Returns lineHome: positive => home team favored by that many points, negative => away favored.
+function spreadForGame(g){
+  const rh = ratings[g.home], ra = ratings[g.away];
+  const hfa = g.neutral ? 0 : HFA[g.home];
+  return Math.round(((rh - ra) + hfa) * 10) / 10;
+}
+// Spread badge for a single team's own schedule row: negative = that team's favored.
+function teamSpreadBadge(team, g){
+  const lineHome = spreadForGame(g);
+  const own = g.isHome ? -lineHome : lineHome;
+  if(own === 0) return `<span class="badge pk">PK</span>`;
+  const cls = own < 0 ? 'fav' : 'dog';
+  return `<span class="badge ${cls}">${fmtSigned(own)}</span>`;
+}
+function renderPower(){
+  // --- ratings list, sorted live by current rating ---
+  const rows = Object.keys(TEAMS)
+    .map(t=>({abbr:t, rating:ratings[t], hfa:HFA[t], name:TEAMS[t].name}))
+    .sort((a,b)=> b.rating - a.rating || a.name.localeCompare(b.name));
+
+  document.getElementById('powerBody').innerHTML = rows.map((r,i)=>{
+    const cls = r.rating>0?'pos':r.rating<0?'neg':'zero';
+    return `<div class="prow">
+      <div class="prank">#${i+1}</div>
+      ${teamBadge(r.abbr,'lg')}
+      <div>
+        <div class="pname-main">${r.name}</div>
+        <div class="pname-sub">HFA +${r.hfa.toFixed(1).replace(/\.0$/,'')}</div>
+      </div>
+      <div class="pctrl">
+        <button class="rdown" data-team="${r.abbr}" aria-label="Lower ${r.name} rating">&minus;</button>
+        <input type="text" inputmode="decimal" class="prating nfl-prating-input ${cls}"
+          data-team="${r.abbr}" value="${fmtEditable(r.rating)}" aria-label="${r.name} rating (type to edit)">
+        <button class="rup" data-team="${r.abbr}" aria-label="Raise ${r.name} rating">+</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('.rup,.rdown').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const t = btn.dataset.team;
+      ratings[t] = Math.round((ratings[t] + (btn.classList.contains('rup')? 0.5 : -0.5)) * 10) / 10;
+      saveRatings();
+      renderPower();
+      renderSpreads();
+    });
+  });
+
+  // Typing a number directly is the other way to set a rating — commits on blur/Enter (not
+  // every keystroke) so a full re-render never yanks focus out from under you mid-edit.
+  document.querySelectorAll('.nfl-prating-input').forEach(inp=>{
+    const commit = ()=>{
+      const t = inp.dataset.team;
+      const parsed = parseFloat(inp.value);
+      if (!Number.isNaN(parsed)) {
+        ratings[t] = Math.round(parsed * 10) / 10;
+        saveRatings();
+      }
+      renderPower();
+      renderSpreads();
+    };
+    inp.addEventListener('change', commit);
+    // Enter commits directly rather than just calling blur() — blur() only fires a native
+    // 'change' event when the browser considers the value "dirty" from real typing, which some
+    // input paths don't reliably set, so committing outright is the sure thing.
+    inp.addEventListener('keydown', e=>{ if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+  });
+}
+
+// ---------------------------------------------------------------
+// RENDER: point spreads (own tab) — kickoff-order, TNF first / MNF last
+// ---------------------------------------------------------------
+function kickoffLabel(g){
+  const d = (g.day||'').toUpperCase();
+  if(d==='THU') return 'THU';
+  if(d==='MON') return 'MON';
+  if(d==='SUN') return 'SUN';
+  return d || '—';
+}
+function renderSpreads(){
+  // --- week selector (built once, value preserved) ---
+  const sel = document.getElementById('weekSelect');
+  if(sel.options.length === 0){
+    for(let w=1; w<=18; w++){
+      const opt = document.createElement('option');
+      opt.value = w; opt.textContent = `Week ${w}`;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener('change', ()=>{ selectedWeek = Number(sel.value); renderSpreads(); });
+  }
+  sel.value = selectedWeek;
+
+  // --- byes this week ---
+  const byeTeams = Object.keys(TEAMS).filter(t=>TEAMS[t].bye===selectedWeek);
+  document.getElementById('byesLine').innerHTML = byeTeams.length
+    ? `<p class="byes-note">On bye: ${byeTeams.map(t=>TEAMS[t].name).join(', ')}</p>` : '';
+
+  // --- spreads for selected week, sorted by actual kickoff date/time ---
+  // (Thursday/earlier games sort first, Sunday slate in the middle, Monday night last —
+  // this also naturally handles the odd Wed/Fri/Sat games without special-casing.)
+  const weekGames = GAMES.filter(g=>g.week===selectedWeek)
+    .slice()
+    .sort((a,b)=> gameCalcDate(a) - gameCalcDate(b));
+
+  document.getElementById('spreadBody').innerHTML = weekGames.map(g=>{
+    const lineHome = spreadForGame(g); // + => home favored
+    const modelHtml = fmtLineHtml(lineHome, g.home, g.away);
+
+    const market = marketLineFor(g);
+    let marketBlock = '';
+    if (market){
+      // Show one combined row when the books agree, two separate rows when they don't —
+      // the disagreement itself (different number, or even a different favorite) is exactly
+      // the line-shopping info a pick service cares about.
+      marketBlock = (market.dk === market.fd)
+        ? bookRow('DK · FD', 'both', market.dk, g, lineHome)
+        : bookRow('DraftKings', 'dk', market.dk, g, lineHome) + bookRow('FanDuel', 'fd', market.fd, g, lineHome);
+    }
+
+    return `<div class="srow">
+      <div class="srow-kickoff">
+        <span class="badge day">${kickoffLabel(g)}</span>
+        ${g.primetime ? `<span class="badge ${g.isFlex?'flex':'pt'}">${g.primetime}</span>` : ''}
+      </div>
+      <div class="srow-teams">
+        <div class="srow-team">${teamBadge(g.away,'sm')}<span class="tname">${TEAMS[g.away].name}</span></div>
+        <span class="srow-at">@</span>
+        <div class="srow-team">${teamBadge(g.home,'sm')}<span class="tname">${TEAMS[g.home].name}</span></div>
+      </div>
+      <div class="srow-spread"><span class="mkt-label">Model</span> ${modelHtml}</div>
+      ${marketBlock}
+      ${g.neutral ? `<div class="srow-neutral">Neutral site (${g.neutral}) &mdash; no HFA applied</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ---------------------------------------------------------------
+// SHARE: render a team's record as a square PNG and hand it to the viewer
+// ---------------------------------------------------------------
+function roundRect(ctx, x, y, w, h, r){
+  if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function fitText(ctx, text, maxWidth){
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let s = text;
+  while (s.length > 1 && ctx.measureText(s + '…').width > maxWidth) s = s.slice(0, -1);
+  return s + '…';
+}
+function hexToRgb(hex){
+  const h = hex.replace('#','');
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+function relLuminance([r,g,b]){ return (0.2126*r + 0.7152*g + 0.0722*b) / 255; }
+// A few team primaries (Raiders black, several navy/teal teams) are too dark to read as a
+// color wash against the near-black canvas background — lighten just the header gradient
+// for those, leaving the badge itself in the team's true color.
+function headerWashColor(hex){
+  const rgb = hexToRgb(hex);
+  if (relLuminance(rgb) >= 0.14) return hex;
+  const amt = 0.4;
+  const [r,g,b] = rgb;
+  return `rgb(${Math.round(r+(255-r)*amt)},${Math.round(g+(255-g)*amt)},${Math.round(b+(255-b)*amt)})`;
+}
+async function buildShareCanvas(team){
+  // Make sure the web fonts are actually loaded before drawing text with them —
+  // canvas text doesn't wait for @font-face the way DOM text does.
+  await Promise.all([
+    document.fonts.load('700 70px Oswald'),
+    document.fonts.load('600 36px Oswald'),
+    document.fonts.load('700 150px "IBM Plex Mono"'),
+    document.fonts.load('600 24px "IBM Plex Mono"'),
+    document.fonts.load('600 32px "Public Sans"'),
+  ]);
+  await document.fonts.ready;
+
+  const info = TEAMS[team];
+  const rec = computeRecord(team);
+  const colors = TEAM_COLORS[team] || {bg:'#3A3D33', fg:'#FFFFFF'};
+  const games = byTeam[team];
+
+  // Landscape, not square — much more room to let every row breathe at a readable size.
+  const W = 1920, H = 1080;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Background: dark base with a wash of the team's color behind the header.
+  ctx.fillStyle = '#14150F';
+  ctx.fillRect(0, 0, W, H);
+  const grad = ctx.createLinearGradient(0, 0, 0, 300);
+  grad.addColorStop(0, headerWashColor(colors.bg));
+  grad.addColorStop(1, '#14150F');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, 300);
+
+  // Team badge
+  const cx = 128, cy = 128, br = 78;
+  ctx.beginPath(); ctx.arc(cx, cy, br, 0, Math.PI*2);
+  ctx.fillStyle = colors.bg; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.stroke();
+  ctx.fillStyle = colors.fg;
+  ctx.font = '700 44px Oswald';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(team, cx, cy+3);
+
+  // Team name + subtitle
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#F4F3EC';
+  ctx.font = '600 54px Oswald';
+  ctx.fillText(fitText(ctx, info.name.toUpperCase(), 900), 236, 116);
+  ctx.fillStyle = 'rgba(244,243,236,.62)';
+  ctx.font = '600 28px "IBM Plex Mono"';
+  ctx.fillText('2026 SEASON PREDICTION', 236, 160);
+
+  // Big record
+  ctx.textAlign = 'right';
+  const recStr = rec.decided ? `${rec.w}-${rec.l}` : '0-0';
+  ctx.fillStyle = '#F4F3EC';
+  ctx.font = '700 150px "IBM Plex Mono"';
+  ctx.fillText(recStr, W-70, 230);
+  ctx.font = '600 28px "IBM Plex Mono"';
+  ctx.fillStyle = 'rgba(244,243,236,.62)';
+  ctx.fillText(rec.remain > 0 ? `${rec.remain} GAMES LEFT` : 'FULL SEASON', W-70, 268);
+
+  // 3x6 grid: one cell per week (17 games + 1 bye)
+  const top = 330, bottom = H - 50, pad = 70, gap = 16, cols = 3, rows = 6;
+  const cellW = (W - pad*2 - gap*(cols-1))/cols;
+  const cellH = (bottom - top - gap*(rows-1))/rows;
+
+  for (let wk=1; wk<=18; wk++){
+    const idx = wk-1, col = Math.floor(idx/rows), row = idx % rows;
+    const x = pad + col*(cellW+gap), y = top + row*(cellH+gap);
+
+    let fill = 'rgba(255,255,255,.05)', border = 'rgba(255,255,255,.12)';
+    let line1 = '', resultText = '', resultColor = 'rgba(255,255,255,.4)';
+
+    if (wk === info.bye){
+      line1 = 'BYE WEEK';
+      fill = 'rgba(255,255,255,.035)';
+    } else {
+      const g = games.find(gm=>gm.week===wk);
+      const oppInfo = TEAMS[g.opp];
+      const ha = g.neutral ? 'N' : (g.isHome ? 'vs' : '@');
+      line1 = `${ha} ${oppInfo.name}`;
+      const winner = picks[g.id];
+      if (winner === team){ resultText='W'; resultColor='#4FB273'; fill='rgba(79,178,115,.14)'; border='rgba(79,178,115,.4)'; }
+      else if (winner === g.opp){ resultText='L'; resultColor='#E07863'; fill='rgba(224,120,99,.14)'; border='rgba(224,120,99,.4)'; }
+      else { resultText='–'; }
+    }
+
+    roundRect(ctx, x, y, cellW, cellH, 10);
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = border; ctx.stroke();
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    ctx.font = '600 20px "IBM Plex Mono"';
+    ctx.fillText(`WK ${wk}`, x+20, y+cellH/2-16);
+
+    ctx.fillStyle = '#F4F3EC';
+    ctx.font = '600 30px "Public Sans"';
+    ctx.fillText(fitText(ctx, line1, cellW-100), x+20, y+cellH/2+22);
+
+    ctx.textAlign = 'right';
+    ctx.font = '700 38px Oswald';
+    ctx.fillStyle = resultColor;
+    ctx.fillText(resultText, x+cellW-20, y+cellH/2+13);
+  }
+
+  ctx.textAlign = 'center';
+  ctx.font = '600 22px Oswald';
+  ctx.fillStyle = 'rgba(255,255,255,.32)';
+  ctx.fillText("SEASONGRID '26", W/2, H-22);
+
+  return canvas;
+}
+// Shared by every "Share ___" button: build a canvas, turn it into a PNG, hand it to the
+// viewer via the downloads capability, and manage the button/status pair's UI state throughout.
+async function shareCanvasImage(buildFn, filename, btnId, statusId){
+  const btn = document.getElementById(btnId);
+  const status = document.getElementById(statusId);
+  if (!btn || !status) return;
+  btn.disabled = true;
+  status.textContent = 'Preparing image…';
+  try{
+    const canvas = await buildFn();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('render_failed');
+
+    if (!window.claude || typeof window.claude.use !== 'function'){
+      status.textContent = 'Sharing only works when this page is open on claude.ai.';
+      return;
+    }
+    const downloads = await window.claude.use('downloads');
+    if (!downloads){
+      status.textContent = 'Sharing is not available in this view.';
+      return;
+    }
+    await downloads.save({ filename, data: blob });
+    status.textContent = 'Saved — check your downloads.';
+  }catch(err){
+    if (err && err.code === 'declined') status.textContent = '';
+    else if (err && err.code === 'rate_limited') status.textContent = 'Already sharing — try again in a moment.';
+    else status.textContent = "Couldn't create the image.";
+  }finally{
+    btn.disabled = false;
+    setTimeout(()=>{ if(status.textContent) status.textContent=''; }, 5000);
+  }
+}
+async function shareTeamImage(team){
+  return shareCanvasImage(()=>buildShareCanvas(team), `${team}-2026-schedule.png`, 'shareBtn', 'shareStatus');
+}
+
+// ---------------------------------------------------------------
+// SHARE: ranked power-ratings card (reused by both NFL and CFB)
+// ---------------------------------------------------------------
+async function buildRankedListCanvas({title, subtitle, rows}){
+  await Promise.all([
+    document.fonts.load('700 68px Oswald'),
+    document.fonts.load('600 30px "IBM Plex Mono"'),
+    document.fonts.load('700 30px "IBM Plex Mono"'),
+    document.fonts.load('600 26px "Public Sans"'),
+    document.fonts.load('700 20px Oswald'),
+  ]);
+  await document.fonts.ready;
+
+  // Landscape, not square. Target ~8 rows per column so every row stays big — more entries
+  // just means more columns, not smaller text.
+  const W = 1920, H = 1080;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#14150F';
+  ctx.fillRect(0, 0, W, H);
+  const grad = ctx.createLinearGradient(0, 0, 0, 230);
+  grad.addColorStop(0, '#2F5233');
+  grad.addColorStop(1, '#14150F');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, 230);
+
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#F4F3EC';
+  ctx.font = '700 68px Oswald';
+  ctx.fillText(title, 70, 118);
+  ctx.fillStyle = 'rgba(244,243,236,.65)';
+  ctx.font = '600 30px "IBM Plex Mono"';
+  ctx.fillText(subtitle, 70, 164);
+
+  const pad = 70, gap = 16;
+  const columns = Math.max(1, Math.ceil(rows.length/8));
+  const rowsPerCol = Math.ceil(rows.length / columns);
+  const top = 260, bottom = H - 50;
+  const cellW = (W - pad*2 - gap*(columns-1)) / columns;
+  const cellH = (bottom - top - gap*(rowsPerCol-1)) / rowsPerCol;
+  const badgeR = Math.min(cellH*0.32, 32);
+  const nameFont = Math.max(18, Math.min(30, cellH*0.30));
+  const valueFont = Math.max(18, Math.min(32, cellH*0.32));
+
+  rows.forEach((r, i) => {
+    const col = Math.floor(i / rowsPerCol), row = i % rowsPerCol;
+    const x = pad + col*(cellW+gap), y = top + row*(cellH+gap);
+
+    roundRect(ctx, x, y, cellW, cellH, 10);
+    ctx.fillStyle = 'rgba(255,255,255,.045)'; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.stroke();
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(255,255,255,.45)';
+    ctx.font = '600 18px "IBM Plex Mono"';
+    ctx.fillText('#'+r.rank, x+14, y+cellH/2);
+
+    const bx = x + 84, by = y + cellH/2;
+    ctx.beginPath(); ctx.arc(bx, by, badgeR, 0, Math.PI*2);
+    ctx.fillStyle = r.badgeColor.bg; ctx.fill();
+    ctx.fillStyle = r.badgeColor.fg;
+    ctx.font = `700 ${Math.round(badgeR*0.8)}px Oswald`;
+    ctx.textAlign = 'center';
+    ctx.fillText(r.badgeLabel, bx, by+1);
+
+    // Measure the value first so the name's truncation budget is exact, not a guess — a fixed
+    // reserve was too tight for some names at this larger font size and the two ran together.
+    ctx.font = `700 ${valueFont}px "IBM Plex Mono"`;
+    const valueW = ctx.measureText(r.valueStr).width;
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#F4F3EC';
+    ctx.font = `600 ${nameFont}px "Public Sans"`;
+    const nameX = bx + badgeR + 14;
+    ctx.fillText(fitText(ctx, r.name, x+cellW-nameX-valueW-20), nameX, y+cellH/2+1);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#F4F3EC';
+    ctx.font = `700 ${valueFont}px "IBM Plex Mono"`;
+    ctx.fillText(r.valueStr, x+cellW-14, y+cellH/2+1);
+  });
+
+  ctx.textAlign = 'center';
+  ctx.font = '600 22px Oswald';
+  ctx.fillStyle = 'rgba(255,255,255,.32)';
+  ctx.fillText("SEASONGRID '26", W/2, H-22);
+
+  return canvas;
+}
+function nflPowerRatingsRows(){
+  return Object.keys(TEAMS)
+    .map(t=>({t, rating:ratings[t]}))
+    .sort((a,b)=> b.rating-a.rating || TEAMS[a.t].name.localeCompare(TEAMS[b.t].name))
+    .map((r,i)=>{
+      const c = TEAM_COLORS[r.t] || {bg:'#666',fg:'#fff'};
+      return {
+        rank:i+1, name:TEAMS[r.t].name, badgeLabel:r.t, badgeColor:c,
+        valueStr:fmtSigned(r.rating)
+      };
+    });
+}
+function cfbPowerRatingsRows(limit){
+  return Object.keys(CFB_TEAMS)
+    .map(name=>({name, rating:cfbRatings[name]}))
+    .sort((a,b)=> b.rating-a.rating || a.name.localeCompare(b.name))
+    .slice(0, limit)
+    .map((r,i)=>{
+      const c = cfbHashColor(r.name);
+      return {
+        rank:i+1, name:r.name, badgeLabel:cfbShortLabel(r.name).slice(0,3), badgeColor:c,
+        valueStr: fmtMag(r.rating)
+      };
+    });
+}
+async function shareNFLPowerRatings(){
+  return shareCanvasImage(
+    ()=>buildRankedListCanvas({title:'NFL POWER RATINGS', subtitle:'2026 SEASON · ALL 32 TEAMS', rows:nflPowerRatingsRows()}),
+    'nfl-2026-power-ratings.png', 'nflPowerShareBtn', 'nflPowerShareStatus'
+  );
+}
+async function shareCFBPowerRatings(){
+  return shareCanvasImage(
+    ()=>buildRankedListCanvas({title:'CFB POWER RATINGS', subtitle:'2026 SEASON · TOP 25', rows:cfbPowerRatingsRows(25)}),
+    'cfb-2026-power-ratings-top25.png', 'cfbPowerShareBtn', 'cfbPowerShareStatus'
+  );
+}
+
+// ---------------------------------------------------------------
+// SHARE: model-vs-market spreads card (reused by both NFL and CFB)
+// ---------------------------------------------------------------
+// Plain-text (no HTML) version of fmtLineHtml, for drawing on a canvas.
+function fmtLinePlain(lineHome, home, away){
+  if (lineHome === 0) return 'PK';
+  if (lineHome > 0) return `${home} ${fmtSigned(-lineHome)}`;
+  return `${away} ${fmtSigned(lineHome)}`;
+}
+async function buildSpreadListCanvas({title, subtitle, rows, modelLabel='MODEL', showMarket=true, square=false, emptyText="No DraftKings/FanDuel lines added for this week yet."}){
+  // square is used for the matchup+model-only "LC Projection" card — a taller canvas (not just
+  // a plain 1080x1080) so rows get genuinely bigger text, not just a narrower version of the
+  // landscape layout at the same row height.
+  const titleFontPx = square ? 76 : 68;
+  await Promise.all([
+    document.fonts.load(`700 ${titleFontPx}px Oswald`),
+    document.fonts.load('600 30px "IBM Plex Mono"'),
+    document.fonts.load('700 34px "IBM Plex Mono"'),
+    document.fonts.load('600 32px "Public Sans"'),
+  ]);
+  await document.fonts.ready;
+
+  // Landscape by default — gives the MATCHUP/MODEL/MARKET header row and every data row much
+  // more room to run at a genuinely readable size. Square mode is bumped up to 1350x1350 (not
+  // 1080) specifically so row height — and therefore font size — ends up bigger, not smaller,
+  // than the landscape card despite the narrower columns.
+  const W = square ? 1350 : 1920, H = square ? 1350 : 1080;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#14150F';
+  ctx.fillRect(0, 0, W, H);
+  const headerH = square ? 270 : 230;
+  const grad = ctx.createLinearGradient(0, 0, 0, headerH);
+  grad.addColorStop(0, '#2F5233');
+  grad.addColorStop(1, '#14150F');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, headerH);
+
+  const pad = square ? 52 : 70;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#F4F3EC';
+  ctx.font = `700 ${titleFontPx}px Oswald`;
+  ctx.fillText(title, pad, square ? 130 : 118);
+  ctx.fillStyle = 'rgba(244,243,236,.65)';
+  ctx.font = `600 ${square?34:30}px "IBM Plex Mono"`;
+  ctx.fillText(subtitle, pad, square ? 182 : 164);
+
+  if (!rows.length){
+    ctx.textAlign = 'center'; ctx.font = '600 32px "Public Sans"';
+    ctx.fillStyle = 'rgba(244,243,236,.5)';
+    ctx.fillText(emptyText, W/2, H*0.46);
+    ctx.textAlign = 'center'; ctx.font = '600 22px Oswald';
+    ctx.fillStyle = 'rgba(255,255,255,.32)';
+    ctx.fillText("SEASONGRID '26", W/2, H-22);
+    return canvas;
+  }
+
+  // Target ~8 games per column so every row stays big; a full 16-game NFL week becomes 2
+  // columns, a short slate stays in one.
+  const gap = 16;
+  const columns = Math.max(1, Math.ceil(rows.length/8));
+  const rowsPerCol = Math.ceil(rows.length / columns);
+  const colW = (W - pad*2 - gap*(columns-1)) / columns;
+  const top = square ? 328 : 300, bottom = H - (square ? 52 : 50);
+  const cellH = (bottom - top - gap*(rowsPerCol-1)) / rowsPerCol;
+
+  // Sub-column widths within one card column. Market strings run longer than model strings
+  // (they can carry two books, e.g. "LAC −11.5 / −10.5"), so give that column more room.
+  const matchupW = showMarket ? colW * 0.34 : colW * 0.55;
+  const modelW = showMarket ? colW * 0.28 : colW - matchupW;
+  const marketW = showMarket ? colW - matchupW - modelW : 0;
+
+  // Auto-shrink font size PER ROW until that row's actual string fits its column — sized per
+  // row (not one shared size for the whole column) so the rare long line (a split-book "TEAM
+  // −11.5 / −10.5") doesn't force every other, much shorter row down to match it.
+  function fitFontSize(str, weight, family, maxWidth, startPx, minPx){
+    for (let px = startPx; px >= minPx; px--){
+      ctx.font = `${weight} ${px}px ${family}`;
+      if (ctx.measureText(str).width <= maxWidth) return px;
+    }
+    return minPx;
+  }
+  const matchupFontCap = Math.max(20, Math.min(square?46:34, cellH*0.30));
+  const valueFontCap = Math.max(20, Math.min(square?50:36, cellH*0.32));
+  const labelFont = Math.max(20, Math.min(square?30:26, cellH*0.18));
+  const headerLabelY = top - 32;
+
+  // Square matchup+line card (made for a mobile video, so it has to read at a glance): instead of
+  // shrinking each row to fit a fixed column split, pick ONE big font size for every row — the
+  // largest at which the widest matchup and the widest line both fit side by side — and push
+  // the line column flush right so nothing is wasted on empty space.
+  let big = null;
+  if (square && !showMarket){
+    const innerPad = 20, minGap = 28;
+    const avail = colW - innerPad*2;
+    let px = Math.min(76, Math.floor(cellH * 0.62)), mw = 0, vw = 0;
+    for (; px >= 24; px--){
+      ctx.font = `600 ${px}px "Public Sans"`;
+      mw = Math.max(...rows.map(r=>ctx.measureText(r.matchup).width));
+      ctx.font = `700 ${px}px "IBM Plex Mono"`;
+      vw = Math.max(...rows.map(r=>ctx.measureText(r.modelStr).width));
+      if (mw + vw + minGap <= avail) break;
+    }
+    big = { px, innerPad, valueOffset: colW - innerPad - vw, matchupMax: colW - innerPad*2 - vw - 12 };
+  }
+  const bigLabelFont = square ? 30 : labelFont;
+
+  for (let c = 0; c < columns; c++){
+    const colX = pad + c*(colW+gap);
+    ctx.font = `700 ${big ? bigLabelFont : labelFont}px "IBM Plex Mono"`;
+    ctx.fillStyle = 'rgba(244,243,236,.6)';
+    ctx.textAlign = 'left';
+    if (big){
+      ctx.fillText('MATCHUP', colX + big.innerPad, headerLabelY);
+      ctx.fillText(modelLabel, colX + big.valueOffset, headerLabelY);
+      continue;
+    }
+    ctx.fillText('MATCHUP', colX, headerLabelY);
+    ctx.fillText(modelLabel, colX+matchupW, headerLabelY);
+    if (showMarket) ctx.fillText('MARKET', colX+matchupW+modelW, headerLabelY);
+  }
+
+  rows.forEach((r,i)=>{
+    const col = Math.floor(i/rowsPerCol), rowIdx = i%rowsPerCol;
+    const colX = pad + col*(colW+gap);
+    const y = top + rowIdx*(cellH+gap);
+
+    roundRect(ctx, colX, y, colW, cellH, 10);
+    ctx.fillStyle = 'rgba(255,255,255,.045)'; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.stroke();
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#F4F3EC';
+    if (big){
+      ctx.font = `600 ${big.px}px "Public Sans"`;
+      ctx.fillText(fitText(ctx, r.matchup, big.matchupMax), colX + big.innerPad, y + cellH/2 + 2);
+      ctx.font = `700 ${big.px}px "IBM Plex Mono"`;
+      ctx.fillText(r.modelStr, colX + big.valueOffset, y + cellH/2 + 2);
+      return;
+    }
+    const rowMatchupFont = fitFontSize(r.matchup, '600', '"Public Sans"', matchupW-16, matchupFontCap, 16);
+    ctx.font = `600 ${rowMatchupFont}px "Public Sans"`;
+    ctx.fillText(fitText(ctx, r.matchup, matchupW-16), colX+16, y+cellH/2);
+
+    // Model and market share one size per row (whichever's tighter) so the two numbers on a
+    // given line read as a matched pair, without being held back by other rows. With no market
+    // column there's nothing to match against, so the model string just fits its own space.
+    const rowValueFont = showMarket
+      ? Math.min(
+          fitFontSize(r.modelStr, '700', '"IBM Plex Mono"', modelW-12, valueFontCap, 14),
+          fitFontSize(r.marketStr, '700', '"IBM Plex Mono"', marketW-16, valueFontCap, 14)
+        )
+      : fitFontSize(r.modelStr, '700', '"IBM Plex Mono"', modelW-12, valueFontCap, 14);
+    ctx.font = `700 ${rowValueFont}px "IBM Plex Mono"`;
+    ctx.fillText(fitText(ctx, r.modelStr, modelW-12), colX+matchupW, y+cellH/2);
+    if (showMarket) ctx.fillText(fitText(ctx, r.marketStr, marketW-16), colX+matchupW+modelW, y+cellH/2);
+  });
+
+  ctx.textAlign = 'center';
+  ctx.font = '600 22px Oswald';
+  ctx.fillStyle = 'rgba(255,255,255,.32)';
+  ctx.fillText("SEASONGRID '26", W/2, H-22);
+
+  return canvas;
+}
+function marketStrFor(market, home, away){
+  const hasDk = market.dk !== undefined, hasFd = market.fd !== undefined;
+  if (hasDk && hasFd && market.dk === market.fd) return fmtLinePlain(market.dk, home, away);
+  if (hasDk && hasFd){
+    // Same favorite on both books, just a different number — compact to "TEAM −X.X / −Y.Y"
+    // instead of repeating the team name twice, so it still fits the share-card column.
+    if (market.dk !== 0 && market.fd !== 0 && (market.dk > 0) === (market.fd > 0)){
+      const favorite = market.dk > 0 ? home : away;
+      return `${favorite} −${fmtMag(market.dk)} / −${fmtMag(market.fd)}`;
+    }
+    return `DK ${fmtLinePlain(market.dk,home,away)} / FD ${fmtLinePlain(market.fd,home,away)}`;
+  }
+  return fmtLinePlain(hasDk ? market.dk : market.fd, home, away);
+}
+function maxEdgeFor(lineHome, market){
+  const edges = [];
+  if (market.dk !== undefined) edges.push(Math.abs(lineHome-market.dk));
+  if (market.fd !== undefined) edges.push(Math.abs(lineHome-market.fd));
+  return Math.max(...edges);
+}
+function nflSpreadShareRows(){
+  return GAMES.filter(g=>g.week===selectedWeek)
+    .map(g=>({g, lineHome: spreadForGame(g), market: marketLineFor(g)}))
+    .filter(r=>r.market)
+    .map(({g,lineHome,market})=>{
+      const maxEdge = maxEdgeFor(lineHome, market);
+      return {
+        matchup: `${g.away} @ ${g.home}`,
+        modelStr: fmtLinePlain(lineHome, g.home, g.away),
+        marketStr: marketStrFor(market, g.home, g.away),
+        notable: maxEdge >= 2, maxEdge
+      };
+    })
+    .sort((a,b)=> b.maxEdge - a.maxEdge);
+}
+function cfbSpreadShareRows(){
+  // CFB team names run much longer than NFL's built-in abbreviations (e.g. "Miami (Florida)"),
+  // which overruns the narrower Model/Market columns. The full names stay in the wider Matchup
+  // column; the value columns use the same short label as the team badges.
+  return CFB_GAMES.filter(g=>g.week===selectedCfbWeek)
+    .map(g=>({g, lineHome: cfbSpreadForGame(g), market: cfbMarketLineFor(g)}))
+    .filter(r=>r.market)
+    .map(({g,lineHome,market})=>{
+      const maxEdge = maxEdgeFor(lineHome, market);
+      const homeShort = cfbShortLabel(g.home), awayShort = cfbShortLabel(g.away);
+      return {
+        matchup: `${g.away} @ ${g.home}`,
+        modelStr: fmtLinePlain(lineHome, homeShort, awayShort),
+        marketStr: marketStrFor(market, homeShort, awayShort),
+        notable: maxEdge >= 2, maxEdge
+      };
+    })
+    .sort((a,b)=> b.maxEdge - a.maxEdge);
+}
+// Matchup + model line only, no market column — every NFL game for the week (not just the
+// ones with a book line to compare against), in kickoff order like the Point Spreads tab.
+function nflModelOnlyShareRows(){
+  return GAMES.filter(g=>g.week===selectedWeek)
+    .slice()
+    .sort((a,b)=> gameCalcDate(a) - gameCalcDate(b))
+    .map(g=>({
+      matchup: `${g.away} @ ${g.home}`,
+      modelStr: fmtLinePlain(spreadForGame(g), g.home, g.away),
+    }));
+}
+async function shareNFLSpreads(){
+  return shareCanvasImage(
+    ()=>buildSpreadListCanvas({title:'NFL POINT SPREADS', subtitle:`WEEK ${selectedWeek} · MODEL VS MARKET`, rows:nflSpreadShareRows()}),
+    `nfl-week${selectedWeek}-spreads.png`, 'nflSpreadsShareBtn', 'nflSpreadsShareStatus'
+  );
+}
+async function shareNFLModelOnly(){
+  return shareCanvasImage(
+    ()=>buildSpreadListCanvas({
+      title:'NFL POINT SPREADS', subtitle:`WEEK ${selectedWeek} · LC PROJECTION`,
+      rows:nflModelOnlyShareRows(), modelLabel:'LC PROJECTION', showMarket:false, square:true,
+      emptyText:'No games this week.'
+    }),
+    `nfl-week${selectedWeek}-lc-projection.png`, 'nflModelShareBtn', 'nflModelShareStatus'
+  );
+}
+async function shareCFBSpreads(){
+  return shareCanvasImage(
+    ()=>buildSpreadListCanvas({title:'CFB POINT SPREADS', subtitle:`WEEK ${selectedCfbWeek} · MODEL VS MARKET`, rows:cfbSpreadShareRows()}),
+    `cfb-week${selectedCfbWeek}-spreads.png`, 'cfbSpreadsShareBtn', 'cfbSpreadsShareStatus'
+  );
+}
+
+// ---------------------------------------------------------------
+// RENDER: CFB power ratings + spreads
+// ---------------------------------------------------------------
+function renderCFBPower(){
+  const rows = Object.keys(CFB_TEAMS)
+    .map(name=>({name, rating:cfbRatings[name], hfa:CFB_TEAMS[name].hfa}))
+    .sort((a,b)=> b.rating - a.rating || a.name.localeCompare(b.name));
+
+  document.getElementById('cfbPowerBody').innerHTML = rows.map((r,i)=>{
+    const cls = r.rating>0?'pos':r.rating<0?'neg':'zero';
+    return `<div class="prow">
+      <div class="prank">#${i+1}</div>
+      ${cfbBadge(r.name,'lg')}
+      <div>
+        <div class="pname-main">${r.name}</div>
+        <div class="pname-sub">HFA +${r.hfa.toFixed(1).replace(/\.0$/,'')}</div>
+      </div>
+      <div class="pctrl">
+        <button class="cfb-rdown" data-team="${r.name}" aria-label="Lower ${r.name} rating">&minus;</button>
+        <input type="text" inputmode="decimal" class="prating cfb-prating-input ${cls}"
+          data-team="${r.name}" value="${fmtEditable(r.rating)}" aria-label="${r.name} rating (type to edit)">
+        <button class="cfb-rup" data-team="${r.name}" aria-label="Raise ${r.name} rating">+</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('.cfb-rup,.cfb-rdown').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const name = btn.dataset.team;
+      cfbRatings[name] = Math.round((cfbRatings[name] + (btn.classList.contains('cfb-rup')? 0.5 : -0.5)) * 10) / 10;
+      saveCfbRatings();
+      renderCFBPower();
+      renderCFBSpreads();
+    });
+  });
+
+  // Same direct-type option as the NFL tab — commits on blur/Enter, not per keystroke.
+  document.querySelectorAll('.cfb-prating-input').forEach(inp=>{
+    const commit = ()=>{
+      const name = inp.dataset.team;
+      const parsed = parseFloat(inp.value);
+      if (!Number.isNaN(parsed)) {
+        cfbRatings[name] = Math.round(parsed * 10) / 10;
+        saveCfbRatings();
+      }
+      renderCFBPower();
+      renderCFBSpreads();
+    };
+    inp.addEventListener('change', commit);
+    // Enter commits directly rather than just calling blur() — blur() only fires a native
+    // 'change' event when the browser considers the value "dirty" from real typing, which some
+    // input paths don't reliably set, so committing outright is the sure thing.
+    inp.addEventListener('keydown', e=>{ if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+  });
+}
+
+function renderCFBSpreads(){
+  const sel = document.getElementById('cfbWeekSelect');
+  if(sel.options.length === 0){
+    const weeks = [...new Set(CFB_GAMES.map(g=>g.week))].sort((a,b)=>a-b);
+    (weeks.length?weeks:[1]).forEach(w=>{
+      const opt = document.createElement('option');
+      opt.value = w; opt.textContent = `Week ${w}`;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', ()=>{ selectedCfbWeek = Number(sel.value); renderCFBSpreads(); });
+  }
+  sel.value = selectedCfbWeek;
+
+  // Every FBS-vs-FBS matchup shows here, blowout or not — the only filter is "both teams are in
+  // the 138-team list" (i.e. both FBS). Margin doesn't factor into whether a game is shown.
+  const weekGames = CFB_GAMES.filter(g=>g.week===selectedCfbWeek);
+  document.getElementById('cfbByesLine').innerHTML = weekGames.length ? '' :
+    `<p class="byes-note">No modeled games for this week yet.</p>`;
+
+  document.getElementById('cfbSpreadBody').innerHTML = weekGames.map(g=>{
+    const lineHome = cfbSpreadForGame(g);
+    const modelHtml = fmtLineHtml(lineHome, g.home, g.away);
+
+    const market = cfbMarketLineFor(g);
+    let marketBlock = '';
+    if (market){
+      const hasDk = market.dk !== undefined, hasFd = market.fd !== undefined;
+      if (hasDk && hasFd && market.dk === market.fd){
+        marketBlock = cfbBookRow('DK · FD', 'both', market.dk, g, lineHome);
+      } else {
+        if (hasDk) marketBlock += cfbBookRow('DraftKings', 'dk', market.dk, g, lineHome);
+        if (hasFd) marketBlock += cfbBookRow('FanDuel', 'fd', market.fd, g, lineHome);
+      }
+    }
+
+    return `<div class="srow">
+      <div class="srow-teams">
+        <div class="srow-team">${cfbBadge(g.away,'sm')}<span class="tname">${g.away}</span></div>
+        <span class="srow-at">@</span>
+        <div class="srow-team">${cfbBadge(g.home,'sm')}<span class="tname">${g.home}</span></div>
+      </div>
+      <div class="srow-spread"><span class="mkt-label">Model</span> ${modelHtml}</div>
+      ${marketBlock}
+      ${g.neutral ? `<div class="srow-neutral">Neutral site (${g.neutral}) &mdash; no HFA applied</div>` : ''}
+    </div>`;
+  }).join('');
+}
+function cfbBookRow(label, cls, bookLine, g, modelLineHome){
+  const lineHtml = fmtLineHtml(bookLine, g.home, g.away);
+  const edge = Math.round((modelLineHome - bookLine) * 10) / 10;
+  const edgeTeam = edge >= 0 ? g.home : g.away;
+  const edgeAmt = Math.abs(edge);
+  const edgeCls = edgeAmt >= 3 ? 'edge-hot' : edgeAmt >= 1 ? 'edge-warm' : 'edge-cool';
+  const edgeHtml = edgeAmt < 0.05
+    ? `<span class="badge ${edgeCls}">Model matches ${label}</span>`
+    : `<span class="badge ${edgeCls}">Model ${fmtSigned(edgeAmt)} on ${edgeTeam}</span>`;
+  return `
+    <div class="srow-market">
+      <span class="mkt-label book-${cls}">${label}</span>
+      <span class="mkt-line">${lineHtml}</span>
+      ${edgeHtml}
+    </div>`;
+}
+
+// ---------------------------------------------------------------
+// MASSEY TAB — Massey Ratings (masseyratings.com/cf/fbs/ratings, games through Dec 5, 2026 — includes conference championships).
+// Each row: [team, Pwr (point-scale power rating — this is what drives spreads), Massey's own
+// HFA for that team, Massey's overall rank (his page sorts by "Rat", a different scale), Rat].
+// ---------------------------------------------------------------
+const MASSEY_TEAMS_RAW = [
+["Georgia", 85.38, 2.18, 1, 9.39],["Ohio State", 80.86, 2.31, 7, 8.76],["Notre Dame", 80.69, 2.22, 3, 8.99],["Alabama", 77.81, 2.34, 9, 8.76],
+["Oregon", 77.11, 2.25, 15, 8.57],["Utah", 76.7, 2.32, 2, 9.21],["Texas", 76.68, 2.32, 4, 8.87],["Indiana", 76.64, 2.16, 5, 8.81],
+["Tennessee", 75.08, 2.29, 8, 8.76],["Mississippi", 74.19, 2.28, 14, 8.57],["Miami (Florida)", 73.81, 2.16, 11, 8.65],["Texas Tech", 73.43, 2.22, 12, 8.64],
+["Iowa", 73.34, 2.25, 10, 8.67],["LSU", 72.44, 2.3, 19, 8.38],["Wake Forest", 71.79, 2.2, 6, 8.77],["USC", 71.4, 2.32, 16, 8.57],
+["Oklahoma", 70.56, 2.34, 17, 8.47],["BYU", 70.34, 2.32, 13, 8.61],["Penn State", 69.41, 2.31, 34, 8.05],["Arizona", 69.3, 2.27, 18, 8.38],
+["Louisville", 68.75, 2.38, 28, 8.18],["Washington", 67.92, 2.24, 24, 8.32],["Missouri", 67.6, 2.27, 27, 8.22],["Florida", 67.51, 2.36, 20, 8.37],
+["Nebraska", 67.09, 2.32, 29, 8.17],["Auburn", 66.91, 2.25, 21, 8.36],["UCLA", 66.59, 2.21, 22, 8.32],["Texas A&M", 66.36, 2.37, 39, 7.94],
+["Wisconsin", 66.26, 2.29, 26, 8.22],["Northwestern", 65.71, 2.25, 30, 8.13],["Michigan", 65.69, 2.3, 31, 8.09],["Houston", 65.57, 2.21, 25, 8.26],
+["Baylor", 65.23, 2.26, 37, 7.95],["Kentucky", 64.92, 2.3, 23, 8.32],["South Carolina", 64.22, 2.25, 35, 8.02],["TCU", 63.97, 2.37, 43, 7.85],
+["Duke", 63.79, 2.26, 41, 7.91],["Iowa State", 63.65, 2.41, 40, 7.91],["SMU", 63.45, 2.4, 44, 7.84],["Illinois", 63.36, 2.25, 38, 7.94],
+["Oklahoma State", 63.34, 2.37, 33, 8.06],["Clemson", 62.36, 2.21, 36, 8],["Kansas", 62.14, 2.36, 56, 7.62],["Boise State", 62.12, 2.3, 32, 8.06],
+["James Madison", 61.18, 2.32, 57, 7.61],["Virginia", 61.15, 2.27, 49, 7.77],["Arizona State", 61.1, 2.21, 45, 7.83],["Kansas State", 60.95, 2.36, 63, 7.51],
+["Arkansas", 60.91, 2.17, 48, 7.78],["North Carolina", 60.83, 2.34, 46, 7.83],["Vanderbilt", 60.45, 2.15, 54, 7.68],["Florida State", 59.7, 2.34, 58, 7.61],
+["Mississippi State", 59.4, 2.31, 50, 7.76],["Minnesota", 59.37, 2.34, 42, 7.85],["UCF", 59.35, 2.45, 52, 7.72],["Cincinnati", 59.06, 2.4, 51, 7.72],
+["Oregon State", 58.38, 2.45, 61, 7.56],["Pittsburgh", 57.9, 2.37, 62, 7.52],["West Virginia", 57.71, 2.28, 60, 7.56],["Colorado", 57.48, 2.43, 55, 7.66],
+["Michigan State", 57.25, 2.27, 59, 7.6],["New Mexico", 56.83, 2.21, 53, 7.71],["North Carolina State", 56.7, 2.39, 72, 7.42],["North Texas", 56.55, 2.33, 67, 7.45],
+["Maryland", 56.45, 2.23, 70, 7.43],["Memphis", 56.31, 2.29, 69, 7.44],["Texas State", 55.37, 2.32, 65, 7.47],["Virginia Tech", 55.02, 2.34, 71, 7.42],
+["Purdue", 54.88, 2.32, 75, 7.38],["UTSA", 54.76, 2.4, 47, 7.79],["Georgia Southern", 54.73, 2.35, 66, 7.47],["Georgia Tech", 54.66, 2.26, 84, 7.24],
+["North Dakota State", 54.5, 2.24, 68, 7.44],["Syracuse", 53.82, 2.37, 73, 7.4],["Washington State", 53.6, 2.35, 97, 7.07],["Fresno State", 53.46, 2.27, 81, 7.29],
+["Rutgers", 53.31, 2.27, 91, 7.17],["Liberty", 52.88, 2.23, 77, 7.34],["Army", 52.78, 2.24, 90, 7.18],["UNLV", 52.45, 2.25, 79, 7.33],
+["South Florida", 52.2, 2.31, 94, 7.12],["Air Force", 52.11, 2.26, 74, 7.39],["Louisiana Tech", 51.57, 2.36, 76, 7.36],["Tulane", 51.5, 2.34, 86, 7.22],
+["Navy", 51.32, 2.21, 96, 7.09],["Tulsa", 51.28, 2.25, 85, 7.22],["Boston College", 51.1, 2.29, 80, 7.33],["Connecticut", 51.01, 2.34, 92, 7.16],
+["Utah State", 50.98, 2.36, 88, 7.2],["Stanford", 50.8, 2.34, 64, 7.48],["Toledo", 50.66, 2.32, 78, 7.34],["San Diego State", 50.55, 2.35, 83, 7.25],
+["California", 49.82, 2.4, 93, 7.14],["Louisiana-Lafayette", 49.6, 2.28, 87, 7.22],["East Carolina", 49.58, 2.29, 95, 7.11],["Florida Atlantic", 48.66, 2.32, 89, 7.19],
+["Jacksonville State", 48.31, 2.29, 82, 7.27],["Western Michigan", 47.86, 2.26, 98, 7.05],["South Alabama", 46.85, 2.31, 101, 6.96],["Miami (Ohio)", 46.5, 2.29, 99, 6.99],
+["Ohio", 45.68, 2.25, 104, 6.9],["Wyoming", 45.63, 2.37, 100, 6.97],["UAB", 45, 2.32, 102, 6.94],["Nevada", 44.87, 2.31, 107, 6.81],
+["Appalachian State", 44.73, 2.39, 103, 6.93],["San Jose State", 44.18, 2.31, 109, 6.71],["Georgia State", 44.17, 2.2, 111, 6.66],["Marshall", 44.03, 2.28, 105, 6.88],
+["Old Dominion", 43.35, 2.28, 117, 6.55],["Hawai'i", 43.16, 2.38, 113, 6.61],["Western Kentucky", 43.16, 2.37, 120, 6.5],["Temple", 42.57, 2.31, 122, 6.47],
+["Arkansas State", 42.06, 2.35, 115, 6.6],["Kennesaw State", 42.05, 2.18, 112, 6.65],["Coastal Carolina", 41.93, 2.31, 116, 6.56],["Troy", 41.77, 2.25, 118, 6.54],
+["Delaware", 41.75, 2.28, 110, 6.67],["Buffalo", 41.48, 2.2, 106, 6.81],["Colorado State", 41.42, 2.33, 119, 6.52],["Central Michigan", 40.91, 2.36, 114, 6.6],
+["Middle Tennessee", 40.63, 2.33, 108, 6.71],["Rice", 40.43, 2.37, 125, 6.37],["Florida International", 39.88, 2.29, 121, 6.48],["Southern Mississippi", 39.66, 2.29, 123, 6.45],
+["Missouri State", 39.35, 2.32, 124, 6.37],["Bowling Green", 37.62, 2.16, 127, 6.23],["Eastern Michigan", 37.01, 2.25, 126, 6.36],["New Mexico State", 36.66, 2.32, 129, 6.19],
+["Northern Illinois", 35.98, 2.14, 132, 6.01],["Charlotte", 34.78, 2.19, 134, 5.96],["Sam Houston State", 34.27, 2.32, 137, 5.83],["Ball State", 33.74, 2.39, 130, 6.02],
+["Louisiana-Monroe", 33.06, 2.33, 131, 6.02],["Massachusetts", 32.53, 2.23, 128, 6.2],["UTEP", 32.45, 2.35, 136, 5.85],["Akron", 32.12, 2.25, 135, 5.86],
+["Kent State", 31.38, 2.4, 133, 5.99],["Sacramento State", 31.01, 2.32, 138, 5.77]
+];
+const MASSEY_TEAMS = {};
+MASSEY_TEAMS_RAW.forEach(([name,rating,hfa,ratRank,rat])=>{ MASSEY_TEAMS[name] = {rating, hfa, ratRank, rat}; });
+
+// -v4: bumped when the Massey numbers were refreshed (Oct 26) so an old saved +/- snapshot can't shadow them.
+const MASSEY_RATINGS_KEY = 'seasongrid2026-massey-ratings-v9';
+let masseyRatings = {};
+MASSEY_TEAMS_RAW.forEach(([name,rating])=>{ masseyRatings[name]=rating; });
+try{
+  const savedMassey = JSON.parse(localStorage.getItem(MASSEY_RATINGS_KEY)||'null');
+  if(savedMassey) Object.keys(savedMassey).forEach(name=>{ if(MASSEY_TEAMS[name]) masseyRatings[name]=savedMassey[name]; });
+}catch(e){}
+function saveMasseyRatings(){ try{ localStorage.setItem(MASSEY_RATINGS_KEY, JSON.stringify(masseyRatings)); }catch(e){} }
+
+const MASSEY_FIRST_WEEK = 15; // regular season + championship week played; week 15 = postseason (CFP + bowls)
+let selectedMasseyWeek = MASSEY_FIRST_WEEK;
+function masseySpreadForGame(g){
+  const hfa = g.neutral ? 0 : MASSEY_TEAMS[g.home].hfa;
+  return Math.round(((masseyRatings[g.home] - masseyRatings[g.away]) + hfa) * 10) / 10;
+}
+// Massey ratings carry two decimals (85.69); show them trimmed, not forced to one decimal.
+function fmtMassey(n){ return String(Math.round(n*100)/100); }
+
+function renderMasseySpreads(){
+  if (typeof renderMasseyEdges === 'function' && typeof MASSEY_FD_LINES !== 'undefined') renderMasseyEdges();
+  const sel = document.getElementById('masseyWeekSelect');
+  if(sel.options.length === 0){
+    const weeks = [...new Set(CFB_GAMES.map(g=>g.week))].filter(w=>w>=MASSEY_FIRST_WEEK).sort((a,b)=>a-b);
+    weeks.forEach(w=>{
+      const opt = document.createElement('option');
+      opt.value = w; opt.textContent = w===15 ? 'Postseason: CFP + bowls' : `Week ${w}`;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', ()=>{ selectedMasseyWeek = Number(sel.value); renderMasseySpreads(); });
+  }
+  sel.value = selectedMasseyWeek;
+
+  const weekGames = CFB_GAMES.filter(g=>g.week===selectedMasseyWeek);
+  document.getElementById('masseySpreadBody').innerHTML = !weekGames.length
+    ? `<p class="byes-note">No modeled games for this week.</p>`
+    : weekGames.map(g=>{
+      const modelHtml = fmtLineHtml(masseySpreadForGame(g), g.home, g.away);
+      return `<div class="srow">
+        <div class="srow-teams">
+          <div class="srow-team">${cfbBadge(g.away,'sm')}<span class="tname">${g.away}</span></div>
+          <span class="srow-at">@</span>
+          <div class="srow-team">${cfbBadge(g.home,'sm')}<span class="tname">${g.home}</span></div>
+        </div>
+        <div class="srow-spread"><span class="mkt-label">Massey</span> ${modelHtml}</div>
+        ${g.neutral ? `<div class="srow-neutral">Neutral site (${g.neutral}) &mdash; no HFA applied</div>` : ''}
+      </div>`;
+    }).join('');
+}
+
+function renderMasseyPower(){
+  const rows = Object.keys(MASSEY_TEAMS)
+    .map(name=>({name, rating:masseyRatings[name], hfa:MASSEY_TEAMS[name].hfa, ratRank:MASSEY_TEAMS[name].ratRank}))
+    .sort((a,b)=> b.rating - a.rating || a.name.localeCompare(b.name));
+
+  document.getElementById('masseyPowerBody').innerHTML = rows.map((r,i)=>{
+    return `<div class="prow">
+      <div class="prank">#${i+1}</div>
+      ${cfbBadge(r.name,'lg')}
+      <div>
+        <div class="pname-main">${r.name}</div>
+        <div class="pname-sub">HFA +${fmtMassey(r.hfa)} &middot; Massey #${r.ratRank}</div>
+      </div>
+      <div class="pctrl">
+        <button class="massey-rdown" data-team="${r.name}" aria-label="Lower ${r.name} rating">&minus;</button>
+        <input type="text" inputmode="decimal" class="prating pos massey-prating-input"
+          data-team="${r.name}" value="${fmtMassey(r.rating)}" aria-label="${r.name} rating (type to edit)">
+        <button class="massey-rup" data-team="${r.name}" aria-label="Raise ${r.name} rating">+</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('.massey-rup,.massey-rdown').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const name = btn.dataset.team;
+      masseyRatings[name] = Math.round((masseyRatings[name] + (btn.classList.contains('massey-rup')? 0.5 : -0.5)) * 100) / 100;
+      saveMasseyRatings();
+      renderMasseyPower();
+      renderMasseySpreads();
+    });
+  });
+  // Typing a number commits on blur/Enter (not per keystroke) so the re-render never steals focus.
+  document.querySelectorAll('.massey-prating-input').forEach(inp=>{
+    const commit = ()=>{
+      const parsed = parseFloat(inp.value);
+      if (!Number.isNaN(parsed)) {
+        masseyRatings[inp.dataset.team] = Math.round(parsed * 100) / 100;
+        saveMasseyRatings();
+      }
+      renderMasseyPower();
+      renderMasseySpreads();
+    };
+    inp.addEventListener('change', commit);
+    inp.addEventListener('keydown', e=>{ if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+  });
+}
+
+function masseyPowerRatingsRows(limit){
+  return Object.keys(MASSEY_TEAMS)
+    .map(name=>({name, rating:masseyRatings[name]}))
+    .sort((a,b)=> b.rating-a.rating || a.name.localeCompare(b.name))
+    .slice(0, limit)
+    .map((r,i)=>({
+      rank:i+1, name:r.name, badgeLabel:cfbShortLabel(r.name).slice(0,3), badgeColor:cfbHashColor(r.name),
+      valueStr: fmtMassey(r.rating)
+    }));
+}
+async function shareMasseyPowerRatings(){
+  return shareCanvasImage(
+    ()=>buildRankedListCanvas({title:'MASSEY POWER RATINGS', subtitle:'2026 SEASON · TOP 25', rows:masseyPowerRatingsRows(25)}),
+    'massey-2026-power-ratings-top25.png', 'masseyPowerShareBtn', 'masseyPowerShareStatus'
+  );
+}
+
+// ---------------------------------------------------------------
+// MASSEY EDGES — Week 13 FanDuel spreads vs the Massey line. Keyed "home|away", value = FanDuel
+// line from the home team's side (positive = home favored), read off the FanDuel column of
+// Covers' NCAAF odds page at 12:33 PM ET on Nov 22, 2026. Lines move; recheck before betting.
+// Liberty @ Missouri State and Sacramento State @ Hawai'i had no FanDuel line posted.
+// ---------------------------------------------------------------
+const MASSEY_EDGE_WEEK = 13;
+const MASSEY_FD_LINES = {
+  "North Texas|UAB": 4.5,
+  "UCLA|USC": -7.5,
+  "Western Kentucky|Kennesaw State": -2.5,
+  "Bowling Green|Massachusetts": 1.5,
+  "Georgia|Georgia Tech": 35.5,
+  "Wake Forest|Duke": 13.5,
+  "Virginia Tech|Virginia": 3.5,
+  "Clemson|South Carolina": -4.5,
+  "Arkansas|LSU": -13.5,
+  "Delaware|Jacksonville State": 2.5,
+  "South Florida|Tulane": 6.5,
+  "Maryland|Penn State": -7.5,
+  "Old Dominion|Southern Mississippi": 4.5,
+  "UNLV|Nevada": 4.5,
+  "Louisiana-Monroe|Marshall": -4.5,
+  "East Carolina|Florida Atlantic": 2.5,
+  "Mississippi|Mississippi State": 19.5,
+  "UTSA|Tulsa": 2.5,
+  "Ohio State|Michigan": 11.5,
+  "San Jose State|North Dakota State": -11.5,
+  "Florida International|Sam Houston State": 10.5,
+  "Colorado|UCF": 1.5,
+  "James Madison|Coastal Carolina": 15.5,
+  "Eastern Michigan|Kent State": 5.5,
+  "Oklahoma State|Kansas": 6.5,
+  "Rice|Army": -6.5,
+  "Georgia State|Louisiana-Lafayette": -6.5,
+  "Western Michigan|Miami (Ohio)": 7.5,
+  "BYU|Cincinnati": 14.5,
+  "Georgia Southern|Louisiana Tech": 2.5,
+  "Middle Tennessee|New Mexico State": 2.5,
+  "Florida State|Florida": -5.5,
+  "Syracuse|Notre Dame": -25.5,
+  "Texas A&M|Texas": -10.5,
+  "Texas Tech|TCU": 12.5,
+  "Akron|Buffalo": -8.5,
+  "Indiana|Purdue": 21.5,
+  "Houston|Baylor": 4.5,
+  "Iowa State|Kansas State": 5.5,
+  "Wisconsin|Minnesota": 5.5,
+  "Missouri|Oklahoma": 1.5,
+  "Ohio|Toledo": -5.5,
+  "Rutgers|Michigan State": -3.5,
+  "California|Pittsburgh": -7.5,
+  "Arizona|Arizona State": 7.5,
+  "Arkansas State|Troy": 3.5,
+  "South Alabama|Appalachian State": 2.5,
+  "Miami (Florida)|Boston College": 25.5,
+  "North Carolina|North Carolina State": 5.5,
+  "Memphis|Temple": 16.5,
+  "Kentucky|Louisville": -1.5,
+  "Alabama|Auburn": 16.5,
+  "Charlotte|Navy": -14.5,
+  "Wyoming|Connecticut": -3.5,
+  "Iowa|Nebraska": 5.5,
+  "Northwestern|Illinois": 2.5,
+  "Stanford|SMU": -10.5,
+  "New Mexico|Air Force": 6.5,
+  "Northern Illinois|UTEP": 4.5,
+  "Ball State|Central Michigan": -5.5,
+  "Utah|West Virginia": 20.5,
+  "Oregon|Washington": 13.5,
+  "Vanderbilt|Tennessee": -12.5
+};
+let masseyEdgeMin = 3;
+function renderMasseyEdges(){
+  const body = document.getElementById('masseyEdgesBody');
+  if(!body) return;
+  const all = CFB_GAMES.filter(g=>g.week===MASSEY_EDGE_WEEK).map(g=>{
+    const fd = MASSEY_FD_LINES[g.home+'|'+g.away];
+    if(fd === undefined) return {g, missing:true};
+    const massey = masseySpreadForGame(g);
+    const gap = Math.round((massey - fd) * 10) / 10; // + => Massey likes the home team more than FanDuel does
+    return {g, fd, massey, gap};
+  });
+  const have = all.filter(r=>!r.missing).sort((a,b)=> Math.abs(b.gap) - Math.abs(a.gap));
+  const shown = have.filter(r=>Math.abs(r.gap) >= masseyEdgeMin);
+  const missing = all.filter(r=>r.missing).map(r=>`${r.g.away} @ ${r.g.home}`);
+  document.getElementById('masseyEdgeNote').innerHTML =
+    `Week ${MASSEY_EDGE_WEEK} FanDuel spreads (Nov 22, 2026, 12:33 PM ET) against the Massey line on the Spreads view, biggest gap first. <strong>Gap</strong> is how far Massey is from FanDuel; the highlighted side is the team Massey likes at FanDuel's number. Massey doesn't know about injuries or motivation, so the biggest gaps are worth a second look before acting.` +
+    (missing.length ? ` No FanDuel line yet: ${missing.join('; ')}.` : '');
+  body.innerHTML = !shown.length
+    ? `<p class="byes-note">No games with a gap that big. Try a smaller cutoff.</p>`
+    : shown.map(r=>{
+      const {g, fd, massey, gap} = r;
+      const side = gap >= 0 ? g.home : g.away;
+      const sideNum = gap >= 0 ? -fd : fd; // that team's own spread at FanDuel's number
+      const cls = Math.abs(gap) >= 3 ? 'edge-hot' : Math.abs(gap) >= 1 ? 'edge-warm' : 'edge-cool';
+      return `<div class="srow">
+        <div class="srow-teams">
+          <div class="srow-team">${cfbBadge(g.away,'sm')}<span class="tname">${g.away}</span></div>
+          <span class="srow-at">@</span>
+          <div class="srow-team">${cfbBadge(g.home,'sm')}<span class="tname">${g.home}</span></div>
+        </div>
+        <div class="srow-spread"><span class="mkt-label">Massey</span> ${fmtLineHtml(massey, g.home, g.away)}</div>
+        <div class="srow-market"><span class="mkt-label book-fd">FD</span> <span class="mkt-line">${fmtLineHtml(fd, g.home, g.away)}</span></div>
+        <div class="srow-market"><span class="badge ${cls}">Gap ${Math.abs(gap).toFixed(1)}</span> <span class="mkt-line">Massey side: <strong>${side} ${fmtSigned(sideNum)}</strong></span></div>
+        ${g.neutral ? `<div class="srow-neutral">Neutral site (${g.neutral}) &mdash; no HFA applied</div>` : ''}
+      </div>`;
+    }).join('');
+  document.getElementById('masseyEdgeMin').value = String(masseyEdgeMin);
+}
+document.getElementById('masseyEdgeMin').addEventListener('change', e=>{ masseyEdgeMin = Number(e.target.value); renderMasseyEdges(); });
+
+// Spreads | Ratings switch at the top right of the NFL, CFB and Massey tabs (Massey also has Edges).
+function wirePaneSwitch(prefix){
+  const spreadsBtn = document.getElementById(prefix + 'SegSpreads');
+  const ratingsBtn = document.getElementById(prefix + 'SegRatings');
+  const spreadsPane = document.getElementById(prefix + 'SpreadsPane');
+  const ratingsPane = document.getElementById(prefix + 'RatingsPane');
+  const edgesBtn = document.getElementById(prefix + 'SegEdges');
+  const edgesPane = document.getElementById(prefix + 'EdgesPane');
+  const show = which => {
+    spreadsPane.hidden = which !== 'spreads';
+    ratingsPane.hidden = which !== 'ratings';
+    spreadsBtn.classList.toggle('active', which === 'spreads');
+    ratingsBtn.classList.toggle('active', which === 'ratings');
+    if (edgesBtn && edgesPane){
+      edgesPane.hidden = which !== 'edges';
+      edgesBtn.classList.toggle('active', which === 'edges');
+    }
+  };
+  spreadsBtn.addEventListener('click', ()=>show('spreads'));
+  ratingsBtn.addEventListener('click', ()=>show('ratings'));
+  if (edgesBtn) edgesBtn.addEventListener('click', ()=>show('edges'));
+}
+['nfl', 'cfb', 'massey', 'nflMassey'].forEach(wirePaneSwitch);
+document.getElementById('masseyPowerShareBtn').addEventListener('click', shareMasseyPowerRatings);
+document.getElementById('resetMasseyRatings').addEventListener('click',()=>{
+  if(!confirm('Reset every team back to its Massey rating?')) return;
+  MASSEY_TEAMS_RAW.forEach(([name,rating])=>{ masseyRatings[name]=rating; });
+  saveMasseyRatings();
+  renderMasseyPower();
+  renderMasseySpreads();
+});
+
+// ---------------------------------------------------------------
+// NFL MASSEY TAB — Massey Ratings (masseyratings.com/nfl/ratings, games through Nov 27, 2026).
+// Each row: [team abbr, Pwr (point-scale power rating — what drives spreads), Massey's own HFA for
+// that team, Massey's overall rank (his page sorts by "Rat", a different scale), Rat].
+// ---------------------------------------------------------------
+const NFL_MASSEY_RAW = [
+["BUF", 7.24, 2.14, 1, 9.29],["SF", 6.41, 2.07, 2, 9.19],["LAR", 5.5, 2.07, 9, 8.76],["JAX", 5.4, 2.13, 8, 8.81],
+["KC", 5.27, 2.12, 6, 8.87],["SEA", 5.0, 2.01, 11, 8.67],["DET", 4.46, 2.09, 7, 8.83],["CHI", 3.35, 2.1, 3, 8.95],
+["CIN", 3.27, 2.03, 10, 8.74],["MIN", 2.53, 2.07, 5, 8.87],["DEN", 2.01, 2.16, 4, 8.89],["GB", 1.74, 2.1, 13, 8.58],
+["HOU", 1.65, 2.03, 18, 8.28],["PIT", 0.94, 2.08, 12, 8.59],["TB", 0.54, 2.03, 22, 8.18],["NE", 0.0, 2.06, 14, 8.47],
+["DAL", -0.28, 2.05, 20, 8.21],["BAL", -1.19, 2.0, 24, 8.12],["PHI", -1.51, 2.05, 21, 8.19],["NYG", -1.62, 2.01, 16, 8.43],
+["WSH", -1.73, 1.99, 17, 8.31],["CAR", -2.97, 2.02, 19, 8.27],["CLE", -3.43, 2.13, 15, 8.43],["NO", -3.72, 1.98, 27, 7.99],
+["ATL", -4.03, 2.01, 26, 8.05],["LV", -4.06, 2.02, 23, 8.12],["LAC", -4.07, 2.02, 31, 7.74],["IND", -4.08, 2.05, 28, 7.98],
+["MIA", -4.68, 2.11, 30, 7.78],["ARI", -5.2, 1.93, 25, 8.07],["NYJ", -5.44, 2.01, 29, 7.92],["TEN", -7.27, 2.02, 32, 7.5]
+];
+const NFL_MASSEY_TEAMS = {};
+NFL_MASSEY_RAW.forEach(([abbr,rating,hfa,ratRank,rat])=>{ NFL_MASSEY_TEAMS[abbr] = {rating, hfa, ratRank, rat}; });
+
+const NFL_MASSEY_KEY = 'seasongrid2026-nflmassey-ratings-v3';
+let nflMasseyRatings = {};
+NFL_MASSEY_RAW.forEach(([abbr,rating])=>{ nflMasseyRatings[abbr]=rating; });
+try{
+  const savedNflMassey = JSON.parse(localStorage.getItem(NFL_MASSEY_KEY)||'null');
+  if(savedNflMassey) Object.keys(savedNflMassey).forEach(a=>{ if(NFL_MASSEY_TEAMS[a]) nflMasseyRatings[a]=savedNflMassey[a]; });
+}catch(e){}
+function saveNflMasseyRatings(){ try{ localStorage.setItem(NFL_MASSEY_KEY, JSON.stringify(nflMasseyRatings)); }catch(e){} }
+
+const NFL_MASSEY_FIRST_WEEK = 13; // weeks 1-12 are played (week 12 Monday night aside)
+let selectedNflMasseyWeek = NFL_MASSEY_FIRST_WEEK;
+function nflMasseySpreadForGame(g){
+  const hfa = g.neutral ? 0 : NFL_MASSEY_TEAMS[g.home].hfa;
+  return Math.round(((nflMasseyRatings[g.home] - nflMasseyRatings[g.away]) + hfa) * 10) / 10;
+}
+// Signed two-decimal display (NFL Massey ratings sit around 0): +3.83 / −6.18
+function fmtSignedMassey(n){
+  const s = fmtMassey(Math.abs(n));
+  return n > 0 ? '+'+s : n < 0 ? '−'+s : s;
+}
+
+function renderNflMasseySpreads(){
+  const sel = document.getElementById('nflMasseyWeekSelect');
+  if(sel.options.length === 0){
+    for(let w=NFL_MASSEY_FIRST_WEEK; w<=18; w++){
+      const opt = document.createElement('option');
+      opt.value = w; opt.textContent = `Week ${w}`;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener('change', ()=>{ selectedNflMasseyWeek = Number(sel.value); renderNflMasseySpreads(); });
+  }
+  sel.value = selectedNflMasseyWeek;
+
+  const byeTeams = Object.keys(TEAMS).filter(t=>TEAMS[t].bye===selectedNflMasseyWeek);
+  document.getElementById('nflMasseyByesLine').innerHTML = byeTeams.length
+    ? `<p class="byes-note">On bye: ${byeTeams.map(t=>TEAMS[t].name).join(', ')}</p>` : '';
+
+  const weekGames = GAMES.filter(g=>g.week===selectedNflMasseyWeek)
+    .slice().sort((a,b)=> gameCalcDate(a) - gameCalcDate(b));
+  document.getElementById('nflMasseySpreadBody').innerHTML = !weekGames.length
+    ? `<p class="byes-note">No games this week.</p>`
+    : weekGames.map(g=>{
+      const modelHtml = fmtLineHtml(nflMasseySpreadForGame(g), g.home, g.away);
+      return `<div class="srow">
+        <div class="srow-kickoff">
+          <span class="badge day">${kickoffLabel(g)}</span>
+          ${g.primetime ? `<span class="badge ${g.isFlex?'flex':'pt'}">${g.primetime}</span>` : ''}
+        </div>
+        <div class="srow-teams">
+          <div class="srow-team">${teamBadge(g.away,'sm')}<span class="tname">${TEAMS[g.away].name}</span></div>
+          <span class="srow-at">@</span>
+          <div class="srow-team">${teamBadge(g.home,'sm')}<span class="tname">${TEAMS[g.home].name}</span></div>
+        </div>
+        <div class="srow-spread"><span class="mkt-label">Massey</span> ${modelHtml}</div>
+        ${g.neutral ? `<div class="srow-neutral">Neutral site (${g.neutral}) &mdash; no HFA applied</div>` : ''}
+      </div>`;
+    }).join('');
+}
+
+function renderNflMasseyPower(){
+  const rows = Object.keys(NFL_MASSEY_TEAMS)
+    .map(a=>({abbr:a, name:TEAMS[a].name, rating:nflMasseyRatings[a], hfa:NFL_MASSEY_TEAMS[a].hfa, ratRank:NFL_MASSEY_TEAMS[a].ratRank}))
+    .sort((a,b)=> b.rating - a.rating || a.name.localeCompare(b.name));
+
+  document.getElementById('nflMasseyPowerBody').innerHTML = rows.map((r,i)=>{
+    const cls = r.rating>0?'pos':r.rating<0?'neg':'zero';
+    return `<div class="prow">
+      <div class="prank">#${i+1}</div>
+      ${teamBadge(r.abbr,'lg')}
+      <div>
+        <div class="pname-main">${r.name}</div>
+        <div class="pname-sub">HFA +${fmtMassey(r.hfa)} &middot; Massey #${r.ratRank}</div>
+      </div>
+      <div class="pctrl">
+        <button class="nflmassey-rdown" data-team="${r.abbr}" aria-label="Lower ${r.name} rating">&minus;</button>
+        <input type="text" inputmode="decimal" class="prating ${cls} nflmassey-prating-input"
+          data-team="${r.abbr}" value="${fmtMassey(r.rating)}" aria-label="${r.name} rating (type to edit)">
+        <button class="nflmassey-rup" data-team="${r.abbr}" aria-label="Raise ${r.name} rating">+</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('.nflmassey-rup,.nflmassey-rdown').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const t = btn.dataset.team;
+      nflMasseyRatings[t] = Math.round((nflMasseyRatings[t] + (btn.classList.contains('nflmassey-rup')? 0.5 : -0.5)) * 100) / 100;
+      saveNflMasseyRatings();
+      renderNflMasseyPower();
+      renderNflMasseySpreads();
+    });
+  });
+  // Typing a number commits on blur/Enter (not per keystroke) so the re-render never steals focus.
+  document.querySelectorAll('.nflmassey-prating-input').forEach(inp=>{
+    const commit = ()=>{
+      const parsed = parseFloat(inp.value);
+      if (!Number.isNaN(parsed)) {
+        nflMasseyRatings[inp.dataset.team] = Math.round(parsed * 100) / 100;
+        saveNflMasseyRatings();
+      }
+      renderNflMasseyPower();
+      renderNflMasseySpreads();
+    };
+    inp.addEventListener('change', commit);
+    inp.addEventListener('keydown', e=>{ if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+  });
+}
+
+function nflMasseyPowerRatingsRows(){
+  return Object.keys(NFL_MASSEY_TEAMS)
+    .map(a=>({a, rating:nflMasseyRatings[a]}))
+    .sort((x,y)=> y.rating-x.rating || TEAMS[x.a].name.localeCompare(TEAMS[y.a].name))
+    .map((r,i)=>({
+      rank:i+1, name:TEAMS[r.a].name, badgeLabel:r.a, badgeColor:TEAM_COLORS[r.a] || {bg:'#666',fg:'#fff'},
+      valueStr: fmtSigned(r.rating) // one decimal on the card, like the other rankings cards (two would crowd the names)
+    }));
+}
+async function shareNflMasseyPowerRatings(){
+  return shareCanvasImage(
+    ()=>buildRankedListCanvas({title:'NFL MASSEY RATINGS', subtitle:'2026 SEASON · ALL 32 TEAMS', rows:nflMasseyPowerRatingsRows()}),
+    'nfl-massey-2026-power-ratings.png', 'nflMasseyPowerShareBtn', 'nflMasseyPowerShareStatus'
+  );
+}
+document.getElementById('nflMasseyPowerShareBtn').addEventListener('click', shareNflMasseyPowerRatings);
+document.getElementById('resetNflMasseyRatings').addEventListener('click',()=>{
+  if(!confirm('Reset every team back to its Massey rating?')) return;
+  NFL_MASSEY_RAW.forEach(([abbr,rating])=>{ nflMasseyRatings[abbr]=rating; });
+  saveNflMasseyRatings();
+  renderNflMasseyPower();
+  renderNflMasseySpreads();
+});
+
+// ---------------------------------------------------------------
+// SUMMARY TAB — every spread side by side: NFL vs NFL Massey, CFB vs CFB Massey.
+// Lines are all home-perspective (+ = home favored); the gap is Massey's line minus ours.
+// ---------------------------------------------------------------
+let summaryNflWeek = NFL_MASSEY_FIRST_WEEK;
+let summaryCfbWeek = MASSEY_FIRST_WEEK;
+let summarySort = 'order';
+
+function summaryGapHtml(ours, massey, home, away){
+  const d = Math.round((massey - ours) * 10) / 10;
+  const mag = Math.abs(d);
+  if (mag < 0.05) return `<span class="muted">same</span>`;
+  const cls = mag >= 3 ? 'edge-hot' : mag >= 1 ? 'edge-warm' : 'edge-cool';
+  // d > 0: Massey makes the home team a bigger favorite (or smaller dog) than we do.
+  return `<span class="badge ${cls}">Massey +${fmtMag(mag)} on ${d > 0 ? home : away}</span>`;
+}
+function summaryTableHtml(items, ourLabel, masseyLabel){
+  if (!items.length) return `<p class="byes-note">No games to compare for this week.</p>`;
+  return `<div class="sum-wrap"><table class="sum-table">
+    <thead><tr><th>Matchup</th><th>${ourLabel}</th><th>${masseyLabel}</th><th>Gap</th></tr></thead>
+    <tbody>${items.map(it=>`<tr>
+      <td><strong>${it.away}</strong> <span class="muted">@</span> <strong>${it.home}</strong>${it.neutral ? ` <span class="muted">(neutral)</span>` : ''}</td>
+      <td class="line">${fmtLinePlain(it.ours, it.home, it.away)}</td>
+      <td class="line">${fmtLinePlain(it.massey, it.home, it.away)}</td>
+      <td>${summaryGapHtml(it.ours, it.massey, it.home, it.away)}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+function buildWeekSelect(id, from, to, current, onChange){
+  const sel = document.getElementById(id);
+  if (sel.options.length === 0){
+    for (let w=from; w<=to; w++){
+      const opt = document.createElement('option');
+      opt.value = w; opt.textContent = `Week ${w}`;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener('change', ()=>onChange(Number(sel.value)));
+  }
+  sel.value = current;
+}
+function renderSummary(){
+  buildWeekSelect('summaryNflWeek', NFL_MASSEY_FIRST_WEEK, 18, summaryNflWeek, w=>{ summaryNflWeek = w; renderSummary(); });
+  buildWeekSelect('summaryCfbWeek', MASSEY_FIRST_WEEK, 15, summaryCfbWeek, w=>{ summaryCfbWeek = w; renderSummary(); });
+  const sortSel = document.getElementById('summarySort');
+  if (!sortSel.dataset.wired){
+    sortSel.dataset.wired = '1';
+    sortSel.addEventListener('change', ()=>{ summarySort = sortSel.value; renderSummary(); });
+  }
+  sortSel.value = summarySort;
+
+  const order = (items)=> summarySort === 'gap'
+    ? items.slice().sort((a,b)=> Math.abs(b.massey-b.ours) - Math.abs(a.massey-a.ours))
+    : items;
+
+  const nflItems = GAMES.filter(g=>g.week===summaryNflWeek)
+    .slice().sort((a,b)=> gameCalcDate(a) - gameCalcDate(b))
+    .map(g=>({home:g.home, away:g.away, neutral:g.neutral, ours:spreadForGame(g), massey:nflMasseySpreadForGame(g)}));
+  document.getElementById('summaryNflBody').innerHTML = summaryTableHtml(order(nflItems), 'NFL', 'NFL Massey');
+
+  const cfbItems = CFB_GAMES.filter(g=>g.week===summaryCfbWeek)
+    .map(g=>({home:g.home, away:g.away, neutral:g.neutral, ours:cfbSpreadForGame(g), massey:masseySpreadForGame(g)}));
+  document.getElementById('summaryCfbBody').innerHTML = summaryTableHtml(order(cfbItems), 'CFB', 'CFB Massey');
+}
+
+// ---------------------------------------------------------------
+// SCHEDULE ADJUSTMENTS TAB — who each team actually beat and lost to, with those opponents'
+// CURRENT records. Final scores from ESPN's scoreboard (weeks 1-7), through games of Oct 26, 2026.
+// Each row: [week, home, away, home score, away score]. Refreshed by hand.
+// ---------------------------------------------------------------
+const NFL_RESULTS_THROUGH = 'Oct 26, 2026';
+const NFL_RESULTS = [
+[1,"SEA","NE",13,10],[1,"LAR","SF",7,27],[1,"CIN","TB",33,27],[1,"DET","NO",31,30],[1,"TEN","NYJ",10,23],[1,"IND","BAL",23,41],
+[1,"PIT","ATL",20,13],[1,"CAR","CHI",37,59],[1,"JAX","CLE",34,10],[1,"HOU","BUF",31,36],[1,"LV","MIA",27,13],[1,"MIN","GB",39,22],
+[1,"PHI","WSH",24,22],[1,"LAC","ARI",14,26],[1,"NYG","DAL",28,20],[1,"KC","DEN",31,10],[2,"BUF","DET",41,31],[2,"ATL","CAR",3,34],
+[2,"CHI","MIN",3,9],[2,"TEN","PHI",20,24],[2,"NE","PIT",20,3],[2,"NYJ","GB",17,20],[2,"TB","CLE",19,23],[2,"BAL","NO",17,24],
+[2,"HOU","CIN",6,20],[2,"DEN","JAX",20,13],[2,"LAC","LV",14,26],[2,"DAL","WSH",37,20],[2,"ARI","SEA",7,31],[2,"SF","MIA",35,13],
+[2,"KC","IND",33,30],[2,"LAR","NYG",28,6],[3,"GB","ATL",14,35],[3,"BUF","LAC",24,16],[3,"CLE","CAR",21,18],[3,"DET","NYJ",31,24],
+[3,"IND","HOU",19,17],[3,"MIA","KC",10,24],[3,"NYG","TEN",12,7],[3,"PIT","CIN",30,27],[3,"WSH","SEA",33,31],[3,"JAX","NE",35,6],
+[3,"SF","ARI",36,30],[3,"TB","MIN",16,23],[3,"DAL","BAL",31,34],[3,"NO","LV",27,35],[3,"DEN","LAR",30,26],[3,"CHI","PHI",27,7],
+[4,"CLE","PIT",27,24],[4,"WSH","IND",13,30],[4,"BUF","NE",26,29],[4,"CHI","NYJ",23,12],[4,"CIN","JAX",17,22],[4,"NYG","ARI",36,24],
+[4,"PHI","LAR",20,24],[4,"TB","GB",14,17],[4,"BAL","TEN",24,18],[4,"HOU","DAL",30,34],[4,"MIN","MIA",15,10],[4,"LV","KC",27,30],
+[4,"SF","DEN",24,14],[4,"SEA","LAC",30,23],[4,"CAR","DET",32,26],[4,"NO","ATL",24,45],[5,"DAL","TB",16,24],[5,"JAX","PHI",19,17],
+[5,"GB","CHI",31,7],[5,"TEN","HOU",3,26],[5,"MIA","CIN",24,31],[5,"NE","LV",45,17],[5,"NO","MIN",13,23],[5,"NYJ","CLE",17,12],
+[5,"PIT","IND",34,22],[5,"WSH","NYG",27,27],[5,"LAC","DEN",17,23],[5,"ARI","DET",21,45],[5,"SEA","SF",29,32],[5,"ATL","BAL",23,30],
+[5,"LAR","BUF",34,37],[6,"DEN","SEA",17,14],[6,"JAX","HOU",31,34],[6,"ATL","CHI",23,31],[6,"CLE","BAL",13,10],[6,"IND","TEN",20,26],
+[6,"NE","NYJ",26,19],[6,"NYG","NO",27,34],[6,"PHI","CAR",14,25],[6,"TB","PIT",19,26],[6,"LAR","ARI",16,18],[6,"KC","LAC",22,6],
+[6,"LV","BUF",30,33],[6,"GB","DAL",23,13],[6,"SF","WSH",23,17],[7,"CHI","NE",30,24],[7,"NO","PIT",10,16],[7,"ATL","SF",29,20],
+[7,"TEN","CLE",24,27],[7,"MIN","IND",16,10],[7,"NYJ","MIA",25,28],[7,"CAR","TB",13,43],[7,"BAL","CIN",13,35],[7,"HOU","NYG",21,27],
+[7,"ARI","DEN",16,30],[7,"DET","GB",20,17],[7,"LV","LAR",21,35],[7,"SEA","KC",20,3],[7,"PHI","DAL",21,38]
+];
+
+const SA_STRONG = 0.6, SA_WEAK = 0.4; // opponent win% at/above / at/below these gets colored
+let saSort = 'record';
+
+function buildScheduleAdjustments(){
+  const rec = {};
+  Object.keys(TEAMS).forEach(t=>{ rec[t] = {w:0, l:0, t:0, wins:[], losses:[], ties:[]}; });
+  NFL_RESULTS.forEach(([wk, home, away, hs, as])=>{
+    const add = (team, opp, isHome, pf, pa)=>{
+      const r = rec[team];
+      const g = {wk, opp, home:isHome, pf, pa};
+      if (pf > pa){ r.w++; r.wins.push(g); }
+      else if (pf < pa){ r.l++; r.losses.push(g); }
+      else { r.t++; r.ties.push(g); }
+    };
+    add(home, away, true, hs, as);
+    add(away, home, false, as, hs);
+  });
+  return rec;
+}
+function saWinPct(r){
+  const gp = r.w + r.l + r.t;
+  return gp ? (r.w + r.t/2) / gp : null;
+}
+function saFmtRec(r){ return r.t ? `${r.w}-${r.l}-${r.t}` : `${r.w}-${r.l}`; }
+function saFmtPct(p){ return p == null ? '—' : (p >= 1 ? '1.000' : p.toFixed(3).replace(/^0/, '')); }
+function saAvgOppPct(rec, games){
+  const ps = games.map(g=>saWinPct(rec[g.opp])).filter(p=>p != null);
+  return ps.length ? ps.reduce((a,b)=>a+b, 0) / ps.length : null;
+}
+
+function saChip(rec, g){
+  const o = rec[g.opp], p = saWinPct(o);
+  const tier = p == null ? 'mid' : p >= SA_STRONG ? 'strong' : p <= SA_WEAK ? 'weak' : 'mid';
+  return `<span class="sa-chip ${tier}" title="Week ${g.wk}: ${TEAMS[g.opp].name} (${saFmtRec(o)}), ${g.pf}-${g.pa}">
+    <b>${g.home ? 'vs' : '@'} ${g.opp}</b> ${saFmtRec(o)} <i>${g.pf}&ndash;${g.pa}</i></span>`;
+}
+function saChips(rec, games){
+  if (!games.length) return `<span class="sa-none">None yet</span>`;
+  return `<div class="sa-chips">${games.slice().sort((a,b)=>a.wk-b.wk).map(g=>saChip(rec, g)).join('')}</div>`;
+}
+
+function renderScheduleAdjustments(){
+  const rec = buildScheduleAdjustments();
+  const rows = Object.keys(TEAMS).map(t=>{
+    const r = rec[t];
+    return {
+      t, name: TEAMS[t].name, r,
+      pct: saWinPct(r),
+      winsQ: saAvgOppPct(rec, r.wins),
+      lossesQ: saAvgOppPct(rec, r.losses),
+      sos: saAvgOppPct(rec, [...r.wins, ...r.losses, ...r.ties]),
+    };
+  });
+  // null (no games / no wins / no losses) always sorts to the bottom
+  const desc = key => (a, b)=> (b[key] ?? -1) - (a[key] ?? -1) || a.name.localeCompare(b.name);
+  const sorters = {
+    record: (a, b)=> (b.pct ?? -1) - (a.pct ?? -1) || b.r.w - a.r.w || a.name.localeCompare(b.name),
+    winsQ: desc('winsQ'),
+    lossesQ: desc('lossesQ'),
+    sos: desc('sos'),
+    name: (a, b)=> a.name.localeCompare(b.name),
+  };
+  rows.sort(sorters[saSort] || sorters.record);
+
+  document.getElementById('saBody').innerHTML = rows.map(x=>`<div class="sa-row">
+    <div class="sa-team">
+      ${teamBadge(x.t, 'lg')}
+      <div>
+        <div class="sa-name">${x.name}</div>
+        <div class="sa-rec">${saFmtRec(x.r)}</div>
+        <div class="sa-stats">
+          Opp win% in wins ${saFmtPct(x.winsQ)}<br>
+          Opp win% in losses ${saFmtPct(x.lossesQ)}<br>
+          Opp win% overall ${saFmtPct(x.sos)}
+        </div>
+      </div>
+    </div>
+    <div class="sa-col"><h5>Wins (${x.r.wins.length})</h5>${saChips(rec, x.r.wins)}</div>
+    <div class="sa-col"><h5>Losses (${x.r.losses.length})</h5>${saChips(rec, x.r.losses)}</div>
+    ${x.r.ties.length ? `<div class="sa-col sa-ties"><h5>Ties (${x.r.ties.length})</h5>${saChips(rec, x.r.ties)}</div>` : ''}
+  </div>`).join('');
+
+  const sel = document.getElementById('saSort');
+  if (!sel.dataset.wired){
+    sel.dataset.wired = '1';
+    sel.addEventListener('change', ()=>{ saSort = sel.value; renderScheduleAdjustments(); });
+  }
+  sel.value = saSort;
+}
+
+// ---------------------------------------------------------------
+// Tabs + top-level render
+// ---------------------------------------------------------------
+document.getElementById('resetRatings').addEventListener('click',()=>{
+  if(!confirm('Reset every team back to its default power rating?')) return;
+  ratings = {...POWER_RATINGS_DEFAULT};
+  saveRatings();
+  renderPower();
+  renderSpreads();
+});
+document.getElementById('resetCfbRatings').addEventListener('click',()=>{
+  if(!confirm('Reset every CFB team back to its default power rating?')) return;
+  CFB_TEAMS_RAW.forEach(([name,rating])=>{ cfbRatings[name]=rating; });
+  saveCfbRatings();
+  renderCFBPower();
+  renderCFBSpreads();
+});
+
+document.getElementById('nflPowerShareBtn').addEventListener('click', shareNFLPowerRatings);
+document.getElementById('cfbPowerShareBtn').addEventListener('click', shareCFBPowerRatings);
+document.getElementById('nflSpreadsShareBtn').addEventListener('click', shareNFLSpreads);
+document.getElementById('nflModelShareBtn').addEventListener('click', shareNFLModelOnly);
+document.getElementById('cfbSpreadsShareBtn').addEventListener('click', shareCFBSpreads);
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('view-'+tab.dataset.view).classList.add('active');
+    if (tab.dataset.view === 'summary') renderSummary();
+  });
+});
+
+function renderAll(){
+  renderPicker();
+  renderTeamPane();
+  renderPower();
+  renderSpreads();
+  renderCFBPower();
+  renderCFBSpreads();
+  renderMasseyPower();
+  renderMasseySpreads();
+  renderNflMasseyPower();
+  renderNflMasseySpreads();
+  renderSummary();
+  renderScheduleAdjustments();
+  const n = Object.keys(picks).length;
+  document.getElementById('pickCount').textContent = `${n} of 272 games picked`;
+}
+renderAll();
+</script>
+
+
+</body></html>

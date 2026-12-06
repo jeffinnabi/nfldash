@@ -1,0 +1,205 @@
+<!doctype html><html><head><script>(function(){try{if(!window.claude&&window.parent!==window){window.claude={use:function(n){var p=window.parent.claude;return p&&p.use?p.use(n):Promise.resolve(null);}};}}catch(e){}})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Spot Finder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky filter rail on top, then a single column of game "scouting cards" — game-level flags span the card, team flags split away | home. */
+:root {
+  --bg: #eef0ec; --panel: #fbfcfa; --ink: #1b2120; --muted: #5d6865; --line: #d5dad5;
+  --accent: #b5501c; --accent-soft: #f6e3d6;
+  --c-mot: #8a3f9e; --c-per: #1f6f8b; --c-sch: #5b6b1a; --c-mom: #b5501c; --c-wx: #2a5ab8;
+  --pip-off: #d5dad5;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121615; --panel: #1a201f; --ink: #e6ebe8; --muted: #95a29e; --line: #2c3533;
+  --accent: #f08a4b; --accent-soft: #3a2518;
+  --c-mot: #c98ad9; --c-per: #6cc0de; --c-sch: #b4c95a; --c-mom: #f08a4b; --c-wx: #8fb1f5; --pip-off: #34403d; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121615; --panel: #1a201f; --ink: #e6ebe8; --muted: #95a29e; --line: #2c3533;
+  --accent: #f08a4b; --accent-soft: #3a2518;
+  --c-mot: #c98ad9; --c-per: #6cc0de; --c-sch: #b4c95a; --c-mom: #f08a4b; --c-wx: #8fb1f5; --pip-off: #34403d; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel) }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { padding-block: 22px 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px }
+h1 { font: 700 34px/1 var(--f-display); letter-spacing: .5px; margin: 0; text-transform: uppercase }
+h1 span { color: var(--accent) }
+.stamp { color: var(--muted); font: 12px var(--f-mono) }
+.rail { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--panel); border-block: 1px solid var(--line); }
+.rail .wrap { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding-block: 10px }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.seg button { border: 0; background: transparent; color: var(--ink); font: 600 13px var(--f-body); padding: 6px 12px; cursor: pointer }
+.seg button + button { border-left: 1px solid var(--line) }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel) }
+.rail label { font-size: 12px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center }
+select, input[type=search] { font: 13px var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px }
+input[type=search] { width: 170px; max-width: 100% }
+button:focus-visible, select:focus-visible, input:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.tally { display: flex; flex-wrap: wrap; gap: 6px; padding-block: 14px 4px }
+.chip { font: 500 12px var(--f-body); border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 3px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center }
+.chip b { font: 500 11px var(--f-mono); color: var(--muted) }
+.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--panel) }
+.chip[aria-pressed="true"] b { color: var(--panel) }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none }
+.note { color: var(--muted); font-size: 12px; padding-block: 4px 0 }
+main { display: grid; gap: 14px; padding-block: 12px 40px }
+.game { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.ghead { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 16px 10px; border-bottom: 1px solid var(--line) }
+.match { font: 700 22px/1.15 var(--f-display); text-transform: uppercase; letter-spacing: .3px; min-width: 0 }
+.match .at { color: var(--muted); font-weight: 600; padding-inline: 6px }
+.match .rec { font: 500 12px var(--f-mono); color: var(--muted); text-transform: none; letter-spacing: 0 }
+.match .rk { color: var(--accent) }
+.heat { text-align: right; font: 500 11px var(--f-mono); color: var(--muted); white-space: nowrap }
+.heat strong { display: block; font: 700 22px/1 var(--f-display); color: var(--accent) }
+.meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted) }
+.meta .tag { font: 600 10px var(--f-body); text-transform: uppercase; letter-spacing: .8px; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--ink) }
+.wx { font-family: var(--f-mono) }
+.gl { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--accent-soft) }
+.sides { display: grid; grid-template-columns: 1fr 1fr }
+.side { padding: 10px 16px 12px; min-width: 0 }
+.side + .side { border-left: 1px solid var(--line) }
+.side h3 { margin: 0 0 6px; font: 700 15px var(--f-display); text-transform: uppercase; letter-spacing: .6px; color: var(--muted) }
+.side h3 small { font: 400 11px var(--f-mono); text-transform: none; letter-spacing: 0 }
+.spot { display: grid; grid-template-columns: 30px 1fr; gap: 0 8px; padding-block: 5px; border-top: 1px dashed var(--line) }
+.spot:first-of-type { border-top: 0 }
+.pips { display: flex; gap: 2px; padding-top: 6px }
+.pips i { width: 8px; height: 8px; border-radius: 2px; background: var(--pip-off) }
+.spot .lab { font-weight: 600; display: flex; gap: 6px; align-items: center; flex-wrap: wrap }
+.spot .cat { font: 600 10px var(--f-body); text-transform: uppercase; letter-spacing: .8px }
+.spot .why { color: var(--muted); font-size: 13px; overflow-wrap: anywhere }
+.spot.info { opacity: .7 }
+.none { color: var(--muted); font-size: 12px; font-style: italic }
+.empty { text-align: center; color: var(--muted); padding: 40px 0 }
+details.legend { font-size: 12px; color: var(--muted); padding-block: 4px }
+details.legend summary { cursor: pointer; font-weight: 600; color: var(--ink) }
+details.legend ul { margin: 6px 0; padding-left: 18px; columns: 2 280px }
+@media (max-width: 640px) {
+  .sides { grid-template-columns: 1fr } .side + .side { border-left: 0; border-top: 1px solid var(--line) }
+  .match { font-size: 19px } h1 { font-size: 28px }
+}
+@media (prefers-reduced-motion: no-preference) { .game { transition: border-color .15s } .game:hover { border-color: var(--muted) } }
+</style>
+
+<header class="wrap">
+  <h1>Spot <span>Finder</span></h1>
+  <div class="stamp" id="stamp"></div>
+</header>
+<div class="rail"><div class="wrap">
+  <div class="seg" role="group" aria-label="Sport" id="sport">
+    <button type="button" data-v="all" aria-pressed="true">All</button>
+    <button type="button" data-v="nfl" aria-pressed="false">NFL</button>
+    <button type="button" data-v="cfb" aria-pressed="false">CFB</button>
+  </div>
+  <label for="minS">Min strength
+    <select id="minS"><option value="1">● any</option><option value="2">●● 2+</option><option value="3">●●● 3 only</option></select>
+  </label>
+  <label for="sort">Sort
+    <select id="sort"><option value="heat">Most flagged</option><option value="time">Kickoff</option></select>
+  </label>
+  <input type="search" id="q" placeholder="Search team…" aria-label="Search team">
+</div></div>
+<div class="wrap">
+  <div class="tally" id="tally" aria-label="Filter by spot type"></div>
+  <div class="note" id="note"></div>
+  <details class="legend"><summary>How to read this</summary>
+    <ul>
+      <li><b>Pips</b> = how pronounced the situation is (1 mild, 3 extreme). Not a bet rating.</li>
+      <li><b>Heat</b> = sum of pips on the game.</li>
+      <li>Game-wide flags (weather, coach history, international) sit in the shaded strip.</li>
+      <li>Weather uses 4 forecast models at kickoff → +3h; the range shows how much they agree. Rerun closer to kickoff for higher confidence.</li>
+      <li>Backup QB uses ESPN's depth chart + injury report; confirm before kickoff.</li>
+      <li>Teams with a game still to play this week (e.g. MNF) get results-based spots on the next run.</li>
+    </ul>
+  </details>
+</div>
+<main class="wrap" id="board"></main>
+
+<script src="spots-data.js"></script>
+<script>
+const CAT = { "Motivation": "--c-mot", "Personnel": "--c-per", "Schedule & Travel": "--c-sch", "Momentum": "--c-mom", "Weather": "--c-wx" };
+const D = window.SPOTS || { games: [], generated: null };
+const st = { sport: "all", min: 1, sort: "heat", q: "", keys: new Set() };
+try { const s = JSON.parse(localStorage.getItem("spotfinder") || "{}"); if (s.sport) st.sport = s.sport; if (s.min) st.min = s.min; if (s.sort) st.sort = s.sort; } catch (e) {}
+const save = () => { try { localStorage.setItem("spotfinder", JSON.stringify({ sport: st.sport, min: st.min, sort: st.sort })); } catch (e) {} };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const col = c => `var(${CAT[c] || "--muted"})`;
+
+if (D.generated) {
+  const g = new Date(D.generated);
+  document.getElementById("stamp").textContent = "Updated " + g.toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+function visibleSpots(g) {
+  return g.spots.filter(s => s.info || s.strength >= st.min);
+}
+function gamesInScope() {
+  const q = st.q.trim().toLowerCase();
+  return D.games.filter(g => (st.sport === "all" || g.sport === st.sport) &&
+    (!q || [g.home, g.away].some(t => t && (t.name + " " + t.full).toLowerCase().includes(q))));
+}
+function renderTally(scope) {
+  const counts = new Map();
+  scope.forEach(g => visibleSpots(g).forEach(s => { if (s.info) return; const k = s.label.replace(/^\d+ straight road games$/, "Road trip"); const c = counts.get(k) || { n: 0, cat: s.cat }; c.n++; counts.set(k, c); }));
+  const el = document.getElementById("tally");
+  el.innerHTML = [...counts.entries()].sort((a, b) => b[1].n - a[1].n).map(([k, v]) =>
+    `<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="${st.keys.has(k)}"><span class="dot" style="background:${col(v.cat)}"></span>${esc(k)} <b>${v.n}</b></button>`).join("");
+}
+function spotHTML(s) {
+  const pips = [1, 2, 3].map(i => `<i style="${i <= s.strength ? "background:" + col(s.cat) : ""}"></i>`).join("");
+  return `<div class="spot${s.info ? " info" : ""}"><div class="pips" aria-label="strength ${s.strength} of 3">${pips}</div>
+    <div><div class="lab">${esc(s.label)} <span class="cat" style="color:${col(s.cat)}">${esc(s.cat)}</span></div><div class="why">${esc(s.why)}</div></div></div>`;
+}
+function teamLine(t) {
+  if (!t) return "";
+  return `${t.rank ? `<span class="rk">#${t.rank}</span> ` : ""}${esc(t.name)} <span class="rec">${esc(t.rec)}</span>`;
+}
+function wxLine(g) {
+  if (g.indoor) return `<span class="wx">Indoors</span>`;
+  const w = g.weather; if (!w) return `<span class="wx">Forecast not out yet</span>`;
+  const r = w.range || {};
+  const wr = r.wind ? ` (${Math.round(r.wind[0])}–${Math.round(r.wind[1])})` : "";
+  return `<span class="wx">${w.temp}°F · wind ${w.wind}${wr} g${w.gust ?? "–"} mph · ${w.precip == null ? `${w.pop}% rain chance` : `${w.precip}" precip`}${w.snow ? ` · ${w.snow}" snow` : ""} · ${w.confidence} conf.</span>`;
+}
+function render() {
+  document.querySelectorAll("#sport button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.sport));
+  document.getElementById("minS").value = st.min; document.getElementById("sort").value = st.sort;
+  const scope = gamesInScope();
+  renderTally(scope);
+  let list = scope.map(g => ({ g, sp: visibleSpots(g) }));
+  if (st.keys.size) list = list.filter(x => x.sp.some(s => st.keys.has(s.label.replace(/^\d+ straight road games$/, "Road trip"))));
+  list.forEach(x => x.heat = x.sp.filter(s => !s.info).reduce((a, s) => a + s.strength, 0));
+  list.sort(st.sort === "heat" ? (a, b) => b.heat - a.heat || a.g.date.localeCompare(b.g.date) : (a, b) => a.g.date.localeCompare(b.g.date));
+  const pending = D.games.filter(g => g.spots.some(s => s.key === "pending")).length;
+  document.getElementById("note").textContent = `${list.length} game${list.length === 1 ? "" : "s"} shown` + (pending ? ` · ${pending} waiting on a team's earlier game this week` : "");
+  const board = document.getElementById("board");
+  if (!list.length) { board.innerHTML = `<div class="empty">No games match these filters.</div>`; return; }
+  board.innerHTML = list.map(({ g, sp, heat }) => {
+    const gameLevel = sp.filter(s => s.team === null);
+    const forT = t => t ? sp.filter(s => s.team === t.key) : [];
+    const sideHTML = (t, role) => { const s = forT(t); return `<div class="side"><h3>${esc(t ? t.name : "")} <small>${role}${t && t.qb ? " · QB " + esc(t.qb) : ""}</small></h3>${s.length ? s.map(spotHTML).join("") : `<div class="none">No spots</div>`}</div>`; };
+    const where = [g.venue, [g.city, g.state].filter(Boolean).join(", "), g.country && g.country !== "USA" ? g.country : ""].filter(Boolean).join(" · ");
+    return `<article class="game">
+      <div class="ghead">
+        <div class="match">${teamLine(g.away)}<span class="at">${g.neutral ? "vs" : "@"}</span>${teamLine(g.home)}</div>
+        <div class="heat"><strong>${heat}</strong>heat</div>
+        <div class="meta"><span class="tag">${g.sport.toUpperCase()} · Wk ${g.week}</span><span>${esc(g.kick)}</span>${g.broadcast ? `<span>${esc(g.broadcast)}</span>` : ""}<span>${esc(where)}</span>${wxLine(g)}</div>
+      </div>
+      ${gameLevel.length ? `<div class="gl">${gameLevel.map(spotHTML).join("")}</div>` : ""}
+      <div class="sides">${sideHTML(g.away, g.neutral ? "" : "away")}${sideHTML(g.home, g.neutral ? "" : "home")}</div>
+    </article>`;
+  }).join("");
+}
+document.getElementById("sport").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.sport = b.dataset.v; st.keys.clear(); save(); render(); });
+document.getElementById("minS").addEventListener("change", e => { st.min = +e.target.value; save(); render(); });
+document.getElementById("sort").addEventListener("change", e => { st.sort = e.target.value; save(); render(); });
+document.getElementById("q").addEventListener("input", e => { st.q = e.target.value; render(); });
+document.getElementById("tally").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; const k = b.dataset.k; st.keys.has(k) ? st.keys.delete(k) : st.keys.add(k); render(); });
+render();
+</script>
+
+</body></html>

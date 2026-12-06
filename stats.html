@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advanced Stats</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: filter bar (view, side, play type, situation, time window), then one sortable 32-team table or a single-team profile */
+:root{
+  --bg:#f3f4f2; --panel:#ffffff; --ink:#18212b; --muted:#5f6b76; --line:#dde1e3;
+  --accent:#1f4e79; --edge:#1d7a4a; --edge-bg:#e3f2ea; --weak:#a8432a; --weak-bg:#f8e9e4; --hl:#fff4cc;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161c; --panel:#18202a; --ink:#e6eaee; --muted:#93a0ac; --line:#2a3440;
+  --accent:#7fb2e5; --edge:#5fcf94; --edge-bg:#173326; --weak:#ef8a6c; --weak-bg:#3a221c; --hl:#3a3418; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161c; --panel:#18202a; --ink:#e6eaee; --muted:#93a0ac; --line:#2a3440;
+  --accent:#7fb2e5; --edge:#5fcf94; --edge-bg:#173326; --weak:#ef8a6c; --weak-bg:#3a221c; --hl:#3a3418; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 16px 48px}
+h1{font-family:var(--display);font-size:2.4rem;line-height:1;margin:0;letter-spacing:.01em}
+.sub{color:var(--muted);margin:6px 0 18px;max-width:80ch}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,auto));gap:12px 18px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.f label,.f .lab{display:block;font:600 11px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:5px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);flex-wrap:wrap}
+.seg button{font:500 13px var(--body);color:var(--muted);background:none;border:0;padding:7px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select{font:500 13px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+.range{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px;margin-top:6px}
+.range[hidden]{display:none}
+.summary{font-size:13px;color:var(--muted);margin:4px 0 12px}
+.summary b{color:var(--ink)}
+.tblwrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:calc(100vh - 120px)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);z-index:2;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1}
+th:first-child{z-index:3}
+th button{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:none;border:0;cursor:pointer;padding:0;text-align:right;line-height:1.25}
+th button.on{color:var(--accent)}
+th small{display:block;font:400 10px var(--body);text-transform:none;letter-spacing:0;color:var(--muted)}
+td{font-family:var(--mono);font-size:13px}
+td.t{font-family:var(--display);font-size:1.1rem;font-weight:700}
+td .rk{font-size:10px;color:var(--muted);margin-left:4px}
+td.g{background:var(--edge-bg)} td.g .v{color:var(--edge);font-weight:600}
+td.b{background:var(--weak-bg)} td.b .v{color:var(--weak)}
+tr.hl td{background:var(--hl)!important}
+tr.hl td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+tr.avg td{color:var(--muted);font-style:italic;background:var(--bg)}
+tr.small td:not(:first-child){opacity:.55}
+.note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5;max-width:110ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card .k{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.card .x{font:500 1.5rem var(--mono);margin-top:2px}
+.card .r{font-size:12px;color:var(--muted)}
+h2{font-family:var(--display);font-size:1.4rem;margin:22px 0 10px;letter-spacing:.02em;text-transform:uppercase}
+.hide{display:none!important}
+</style></head><body>
+<div class="wrap">
+<h1>Advanced Stats</h1>
+<p class="sub" id="sub">Loading…</p>
+
+<div class="filters" role="group" aria-label="Filters">
+  <div class="f"><span class="lab">View</span>
+    <div class="seg" id="fView"><button data-v="tbl" aria-pressed="true">All teams</button><button data-v="team" aria-pressed="false">Team profile</button><button data-v="sit" aria-pressed="false">Drives, downs &amp; turnovers</button></div></div>
+  <div class="f" id="wSide"><span class="lab">Side</span>
+    <div class="seg" id="fSide"><button data-v="O" aria-pressed="true">Offense</button><button data-v="D" aria-pressed="false">Defense</button></div></div>
+  <div class="f" id="wPt"><span class="lab">Play type</span>
+    <div class="seg" id="fPt"><button data-v="a" aria-pressed="true">All plays</button><button data-v="r" aria-pressed="false">Rush</button><button data-v="p" aria-pressed="false">Dropback</button></div></div>
+  <div class="f" id="wSit"><label for="fSit">Situation</label><select id="fSit"></select></div>
+  <div class="f"><label for="fTime">Time window</label>
+    <select id="fTime"><option value="all">Season to date</option><option value="g3">Last 3 games</option><option value="g4">Last 4 games</option><option value="g5">Last 5 games</option><option value="g6">Last 6 games</option><option value="g8">Last 8 games</option><option value="w">Custom weeks…</option></select>
+    <div class="range" id="wRange" hidden><span>Weeks</span><select id="fFrom" aria-label="From week"></select><span>to</span><select id="fTo" aria-label="To week"></select></div></div>
+  <div class="f"><label for="fTeam">Team</label><select id="fTeam"></select></div>
+</div>
+<p class="summary" id="summary"></p>
+<div id="out"></div>
+<p class="note" id="note"></p>
+</div>
+<script src="stats-data.js"></script>
+<script>
+const A=window.ADV, F={}, T={};
+A.f.forEach((k,i)=>F[k]=i); A.tf.forEach((k,i)=>T[k]=i);
+const NAMES={ARI:'Cardinals',ATL:'Falcons',BAL:'Ravens',BUF:'Bills',CAR:'Panthers',CHI:'Bears',CIN:'Bengals',CLE:'Browns',DAL:'Cowboys',DEN:'Broncos',DET:'Lions',GB:'Packers',HOU:'Texans',IND:'Colts',JAX:'Jaguars',KC:'Chiefs',LA:'Rams',LAC:'Chargers',LV:'Raiders',MIA:'Dolphins',MIN:'Vikings',NE:'Patriots',NO:'Saints',NYG:'Giants',NYJ:'Jets',PHI:'Eagles',PIT:'Steelers',SEA:'Seahawks',SF:'49ers',TB:'Buccaneers',TEN:'Titans',WAS:'Commanders'};
+const S={view:'tbl',side:'O',pt:'a',sit:'all',time:'all',from:A.weeks[0],to:A.weeks[A.weeks.length-1],team:'',sort:'epa',desc:null};
+const $=id=>document.getElementById(id);
+const pct=x=>x==null||!isFinite(x)?'—':(x*100).toFixed(1)+'%';
+const sgn=(x,d=2)=>x==null||!isFinite(x)?'—':(x>0?'+':'')+x.toFixed(d);
+const fx=(x,d=1)=>x==null||!isFinite(x)?'—':x.toFixed(d);
+const int=x=>x==null?'—':Math.round(x).toLocaleString();
+
+// ---- weeks in window for a team
+function weeksFor(tm){
+  const played=Object.keys(A.games[tm]||{}).map(Number).sort((a,b)=>a-b);
+  if(S.time==='all') return played;
+  if(S.time==='w') return played.filter(w=>w>=S.from&&w<=S.to);
+  const n=+S.time.slice(1); return played.slice(-n);
+}
+function sumCells(tm,side,sit,pt){
+  const v=new Array(A.f.length).fill(0); const W=A.cells[tm]||{};
+  for(const w of weeksFor(tm)){const c=W[w]&&W[w][side]&&W[w][side][sit]&&W[w][side][sit][pt]; if(c) for(let i=0;i<c.length;i++) v[i]+=c[i];}
+  return v;
+}
+function sumTeam(tm,side){
+  const v=new Array(A.tf.length).fill(0); const W=A.team[tm]||{};
+  for(const w of weeksFor(tm)){const c=W[w]&&W[w][side]; if(c) for(let i=0;i<c.length;i++) v[i]+=c[i];}
+  return v;
+}
+// ---- metric definitions. dir: +1 higher is better for the offense, -1 lower is better, 0 no colouring
+const D=(a,b)=>b>0?a/b:null;
+const METRICS=[
+  {k:'n',lab:{a:'Plays',r:'Rushes',p:'Dropbacks'},pts:'arp',f:(v)=>v[F.n],fmt:int,dir:0},
+  {k:'epa',lab:{a:'EPA/play',r:'EPA/rush',p:'EPA/dropback'},pts:'arp',f:v=>D(v[F.epa],v[F.n]),fmt:x=>sgn(x,3),dir:1},
+  {k:'succ',lab:'Success rate',pts:'arp',f:v=>D(v[F.succ],v[F.n]),fmt:pct,dir:1},
+  {k:'ypp',lab:{a:'Yards/play',r:'Yards/carry',p:'Yards/dropback'},pts:'arp',f:v=>D(v[F.yds],v[F.n]),fmt:x=>fx(x,2),dir:1},
+  {k:'expl',lab:'Explosive rate',sub:'run 10+, pass 20+',pts:'arp',f:v=>D(v[F.expl],v[F.n]),fmt:pct,dir:1},
+  {k:'fd',lab:'1st down rate',pts:'arp',f:v=>D(v[F.fd],v[F.n]),fmt:pct,dir:1},
+  {k:'to',lab:{O:'Giveaway rate',D:'Takeaway rate'},sub:'INT + lost fumble per play',pts:'arp',f:v=>D(v[F.to],v[F.n]),fmt:pct,dir:-1},
+  {k:'prate',lab:'Pass rate',sub:'dropbacks / plays',pts:'a',f:(v,vp)=>D(vp[F.n],v[F.n]),fmt:pct,dir:0},
+  {k:'proe',lab:'PROE',sub:'pass rate over expected',pts:'a',f:v=>D(v[F.proe_s],v[F.proe_n]),fmt:x=>x==null?'—':sgn(x*100,1)+'%',dir:0},
+  {k:'cpoe',lab:'CPOE',pts:'p',f:v=>D(v[F.cpoe_s],v[F.cpoe_n]),fmt:x=>x==null?'—':sgn(x*100,1),dir:1},
+  {k:'cmp',lab:'Comp %',pts:'p',f:v=>D(v[F.cmp],v[F.att]),fmt:pct,dir:1},
+  {k:'adot',lab:'aDOT',sub:'air yards / att',pts:'p',f:v=>D(v[F.ay],v[F.att]),fmt:x=>fx(x,1),dir:0},
+  {k:'sack',lab:'Sack rate',pts:'p',f:v=>D(v[F.sack],v[F.n]),fmt:pct,dir:-1},
+  {k:'press',lab:'Pressure rate*',sub:'sack, hit or scramble',pts:'p',f:v=>D(v[F.press],v[F.n]),fmt:pct,dir:-1},
+  {k:'blitz',lab:{O:'Blitz rate faced',D:'Blitz rate'},sub:'FTN charting',pts:'p',f:v=>D(v[F.blitz],v[F.charted]),fmt:pct,dir:0},
+  {k:'pa',lab:'Play-action rate',pts:'p',f:v=>D(v[F.pa],v[F.n]),fmt:pct,dir:0},
+  {k:'int',lab:'INT rate',pts:'p',f:v=>D(v[F.int],v[F.att]),fmt:pct,dir:-1},
+  {k:'td',lab:'TD rate',sub:'pass TD / att',pts:'p',f:v=>D(v[F.td],v[F.att]),fmt:pct,dir:1},
+];
+const labOf=m=>typeof m.lab==='string'?m.lab:(m.lab[S.pt]||m.lab[S.side]||Object.values(m.lab)[0]);
+const SITM=[
+  {k:'ppg',lab:{O:'Points/game',D:'Points allowed/game'},f:v=>D(v[T.pts],v[T.games]),fmt:x=>fx(x,1),dir:1},
+  {k:'ppd',lab:{O:'Points/drive',D:'Points/drive allowed'},f:v=>D(v[T.dpts],v[T.drives]),fmt:x=>fx(x,2),dir:1},
+  {k:'tdd',lab:'TD drive rate',f:v=>D(v[T.td_drives],v[T.drives]),fmt:pct,dir:1},
+  {k:'tno',lab:'3-and-out rate',f:v=>D(v[T.three_out],v[T.drives]),fmt:pct,dir:-1},
+  {k:'rz',lab:'Red zone TD %',sub:'TD per drive reaching the 20',f:v=>D(v[T.rz_td],v[T.rz_trips]),fmt:pct,dir:1},
+  {k:'rzt',lab:'RZ trips/game',f:v=>D(v[T.rz_trips],v[T.games]),fmt:x=>fx(x,1),dir:1},
+  {k:'d3',lab:'3rd down conv %',f:v=>D(v[T.d3_conv],v[T.d3_att]),fmt:pct,dir:1},
+  {k:'d4',lab:'4th down conv %',sub:'on go-for-it plays',f:v=>D(v[T.d4_conv],v[T.d4_att]),fmt:pct,dir:1},
+  {k:'d4go',lab:'4th down go rate',sub:'go / all 4th downs',f:v=>D(v[T.d4_att],v[T.d4_go_opps]),fmt:pct,dir:0},
+  {k:'d4att',lab:'4th down tries',f:v=>v[T.d4_att],fmt:int,dir:0},
+  {k:'tod',lab:'TO differential',sub:'takeaways − giveaways',team:true,f:(v,o)=>o[T.takeaways]-o[T.giveaways],fmt:x=>sgn(x,0),dir:1,abs:true},
+  {k:'take',lab:'Takeaways',team:true,f:(v,o)=>o[T.takeaways],fmt:int,dir:1,abs:true},
+  {k:'give',lab:'Giveaways',team:true,f:(v,o)=>o[T.giveaways],fmt:int,dir:-1,abs:true},
+  {k:'plg',lab:'Plays/game',f:v=>D(v[T.plays],v[T.games]),fmt:x=>fx(x,1),dir:0},
+  {k:'top',lab:'Drive time/game',sub:'min:sec',f:v=>D(v[T.top],v[T.games]),fmt:x=>x==null?'—':Math.floor(x/60)+':'+String(Math.round(x%60)).padStart(2,'0'),dir:0},
+  {k:'pen',lab:'Penalties/game',sub:'committed by this unit\'s team',f:v=>D(v[T.pen],v[T.games]),fmt:x=>fx(x,1),dir:-1},
+  {k:'peny',lab:'Penalty yds/game',f:v=>D(v[T.pen_yds],v[T.games]),fmt:x=>fx(x,1),dir:-1},
+  {k:'g',lab:'Games',f:v=>v[T.games],fmt:int,dir:0},
+];
+
+function rankify(rows,metrics){
+  // rows: [{tm,vals:{k:val}}]; adds rank per metric (1 = best for this side)
+  for(const m of metrics){
+    const flip=(S.view==='sit'&&m.abs)?1:(S.side==='D'?-1:1);
+    const good=m.dir*flip;
+    const xs=rows.filter(r=>r.vals[m.k]!=null).map(r=>r.vals[m.k]);
+    for(const r of rows){const x=r.vals[m.k]; if(x==null){r.rk[m.k]=null;continue;}
+      const better=good>=0?xs.filter(y=>y>x).length:xs.filter(y=>y<x).length; r.rk[m.k]=better+1;}
+    m._good=good;
+  }
+}
+function cellHTML(m,r){
+  const x=r.vals[m.k], rk=r.rk[m.k]; let cls='';
+  if(m._good!==0&&rk!=null){ if(rk<=8) cls='g'; else if(rk>=25) cls='b'; }
+  return `<td class="${cls}"><span class="v">${m.fmt(x)}</span>${rk!=null&&m.k!=='n'?`<span class="rk">${rk}</span>`:''}</td>`;
+}
+function windowText(){
+  if(S.time==='all') return 'season to date';
+  if(S.time==='w') return `Weeks ${S.from}–${S.to}`;
+  return `each team's last ${S.time.slice(1)} games`;
+}
+function sitLabel(){return (A.sits.find(s=>s[0]===S.sit)||['',''])[1];}
+
+function renderTable(){
+  const ms=METRICS.filter(m=>m.pts.includes(S.pt));
+  const rows=A.teams.map(tm=>{const v=sumCells(tm,S.side,S.sit,S.pt), vp=S.pt==='a'?sumCells(tm,S.side,S.sit,'p'):null;
+    const vals={}; ms.forEach(m=>vals[m.k]=m.f(v,vp)); return {tm,vals,rk:{},n:v[F.n]};});
+  rankify(rows,ms);
+  // league average
+  const L=new Array(A.f.length).fill(0), LP=new Array(A.f.length).fill(0);
+  A.teams.forEach(tm=>{sumCells(tm,S.side,S.sit,S.pt).forEach((x,i)=>L[i]+=x); if(S.pt==='a') sumCells(tm,S.side,S.sit,'p').forEach((x,i)=>LP[i]+=x);});
+  const avg={}; ms.forEach(m=>avg[m.k]=m.f(L,LP)); avg.n=L[F.n]/32;
+  const nTeams=rows.length, minN=Math.max(15,0.4*(L[F.n]/32));
+  let sk=ms.find(m=>m.k===S.sort)?S.sort:'epa'; const m0=ms.find(m=>m.k===sk);
+  const desc=S.desc==null?(m0.dir===0?true:(m0._good>=0)):S.desc;
+  rows.sort((a,b)=>{const x=a.vals[sk],y=b.vals[sk]; if(x==null)return 1; if(y==null)return -1; return desc?y-x:x-y;});
+  const head=`<tr><th>Team</th>${ms.map(m=>`<th><button data-sort="${m.k}" class="${m.k===sk?'on':''}" aria-label="Sort by ${labOf(m)}">${labOf(m)}${m.k===sk?(desc?' ↓':' ↑'):''}${m.sub?`<small>${m.sub}</small>`:''}</button></th>`).join('')}</tr>`;
+  const body=rows.map(r=>`<tr class="${r.tm===S.team?'hl':''} ${r.n<minN?'small':''}"><td class="t" title="${NAMES[r.tm]}">${r.tm}</td>${ms.map(m=>cellHTML(m,r)).join('')}</tr>`).join('');
+  const avgRow=`<tr class="avg"><td>NFL avg</td>${ms.map(m=>`<td>${m.k==='n'?fx(avg.n,0):m.fmt(avg[m.k])}</td>`).join('')}</tr>`;
+  $('out').innerHTML=`<div class="tblwrap"><table><thead>${head}</thead><tbody>${avgRow}${body}</tbody></table></div>`;
+  $('out').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.sort; if(S.sort===k) S.desc=!(S.desc==null?desc:S.desc); else {S.sort=k;S.desc=null;} render();});
+  const side=S.side==='O'?'offense':'defense', pt={a:'all plays',r:'rushes',p:'dropbacks'}[S.pt];
+  let q=''; if(S.team){const r=rows.find(x=>x.tm===S.team); if(r){q=` · <b>${NAMES[S.team]}</b> ${side} ${labOf(m0)}: <b>${m0.fmt(r.vals[sk])}</b> (rank ${r.rk[sk]??'—'} of 32, NFL avg ${m0.fmt(avg[sk])}), ${int(r.n)} plays`;}}
+  $('summary').innerHTML=`<b>${side==='offense'?'Offense':'Defense'}</b> · ${pt} · ${sitLabel()} · ${windowText()}${q}`;
+}
+
+function renderTeam(){
+  const tm=S.team||'BUF'; if(!S.team){S.team=tm; $('fTeam').value=tm;}
+  const keySits=['all','neutral','early','d3','rz','h2','blitz','noblitz','press','clean','pa','nopa','shotgun','uc','heavybox','lightbox'];
+  const ms=METRICS.filter(m=>['epa','succ','ypp','expl'].includes(m.k));
+  const sideBlock=(side)=>{
+    let html='';
+    for(const sit of keySits){
+      const rows=A.teams.map(t=>{const v=sumCells(t,side,sit,S.pt);const vals={};ms.forEach(m=>vals[m.k]=m.f(v));return {tm:t,vals,rk:{},n:v[F.n]};});
+      const keep=S.side; S.side=side; rankify(rows,ms); S.side=keep;
+      const r=rows.find(x=>x.tm===tm);
+      const lab=(A.sits.find(s=>s[0]===sit)||[])[1];
+      html+=`<tr class="${sit===S.sit?'hl':''} ${r.n<20?'small':''}"><td>${lab}</td><td>${int(r.n)}</td>${ms.map(m=>cellHTML(m,r)).join('')}</tr>`;
+    }
+    return html;
+  };
+  const hdr=`<tr><th>Situation</th><th>Plays</th>${ms.map(m=>`<th>${labOf(m)}</th>`).join('')}</tr>`;
+  // week-by-week
+  const wk=weeksFor(tm);
+  const wrows=wk.map(w=>{const g=A.games[tm][w]; const c=x=>(A.cells[tm][w]||{})[x]; const o=(c('O')||{})[S.sit]; const d=(c('D')||{})[S.sit];
+    const oo=o&&o[S.pt], dd=d&&d[S.pt];
+    const e=v=>v&&v[F.n]?sgn(v[F.epa]/v[F.n],3):'—', s=v=>v&&v[F.n]?pct(v[F.succ]/v[F.n]):'—', n=v=>v?v[F.n]:0;
+    const res=g[2]>g[3]?'W':g[2]<g[3]?'L':'T';
+    return `<tr><td>Wk ${w} ${g[0]} ${g[1]}</td><td>${res} ${g[2]}-${g[3]}</td><td>${n(oo)}</td><td>${e(oo)}</td><td>${s(oo)}</td><td>${n(dd)}</td><td>${e(dd)}</td><td>${s(dd)}</td></tr>`;}).join('');
+  const pt={a:'all plays',r:'rushes',p:'dropbacks'}[S.pt];
+  $('out').innerHTML=`<h2>${NAMES[tm]} offense <small style="font:400 13px var(--body);color:var(--muted);text-transform:none">${pt}, ${windowText()} · rank of 32 next to each number</small></h2>
+   <div class="tblwrap"><table><thead>${hdr}</thead><tbody>${sideBlock('O')}</tbody></table></div>
+   <h2>${NAMES[tm]} defense <small style="font:400 13px var(--body);color:var(--muted);text-transform:none">${pt} allowed, ${windowText()} · rank 1 = best defense</small></h2>
+   <div class="tblwrap"><table><thead>${hdr}</thead><tbody>${sideBlock('D')}</tbody></table></div>
+   <h2>Game by game <small style="font:400 13px var(--body);color:var(--muted);text-transform:none">${pt} · ${sitLabel()}</small></h2>
+   <div class="tblwrap"><table><thead><tr><th>Game</th><th>Result</th><th>Off plays</th><th>Off EPA/play</th><th>Off success</th><th>Def plays</th><th>Def EPA/play</th><th>Def success</th></tr></thead><tbody>${wrows}</tbody></table></div>`;
+  $('summary').innerHTML=`<b>${NAMES[tm]}</b> · ${pt} · ${windowText()} · highlighted row = the situation picked above`;
+}
+
+function renderSit(){
+  const ms=SITM;
+  const rows=A.teams.map(tm=>{const v=sumTeam(tm,S.side), o=sumTeam(tm,'O'); const vals={}; ms.forEach(m=>vals[m.k]=m.f(v,o)); return {tm,vals,rk:{}};});
+  rankify(rows,ms);
+  let sk=ms.find(m=>m.k===S.sort)?S.sort:'ppd'; const m0=ms.find(m=>m.k===sk);
+  const desc=S.desc==null?(m0.dir===0?true:(m0._good>=0)):S.desc;
+  rows.sort((a,b)=>{const x=a.vals[sk],y=b.vals[sk]; if(x==null)return 1; if(y==null)return -1; return desc?y-x:x-y;});
+  const lab=m=>typeof m.lab==='string'?m.lab:m.lab[S.side];
+  const head=`<tr><th>Team</th>${ms.map(m=>`<th><button data-sort="${m.k}" class="${m.k===sk?'on':''}">${lab(m)}${m.k===sk?(desc?' ↓':' ↑'):''}${m.sub?`<small>${m.sub}</small>`:''}</button></th>`).join('')}</tr>`;
+  const body=rows.map(r=>`<tr class="${r.tm===S.team?'hl':''}"><td class="t" title="${NAMES[r.tm]}">${r.tm}</td>${ms.map(m=>cellHTML(m,r)).join('')}</tr>`).join('');
+  $('out').innerHTML=`<div class="tblwrap"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+  $('out').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.sort; if(S.sort===k) S.desc=!(S.desc==null?desc:S.desc); else {S.sort=k;S.desc=null;} render();});
+  $('summary').innerHTML=`<b>${S.side==='O'?'Offense':'Defense (what opponents did against them)'}</b> · ${windowText()} · turnover columns are always the team's own`;
+}
+
+function render(){
+  $('wPt').classList.toggle('hide',S.view==='sit');
+  $('wSit').classList.toggle('hide',S.view!=='tbl'&&S.view!=='team');
+  $('wSide').classList.toggle('hide',S.view==='team');
+  if(S.view==='tbl') renderTable(); else if(S.view==='team') renderTeam(); else renderSit();
+}
+function seg(id,key){const el=$(id); el.querySelectorAll('button').forEach(b=>b.onclick=()=>{S[key]=b.dataset.v; el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); if(key==='view'){S.sort=key==='view'&&b.dataset.v==='sit'?'ppd':'epa';S.desc=null;} render();});}
+seg('fView','view'); seg('fSide','side'); seg('fPt','pt');
+$('fSit').innerHTML=A.sits.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+$('fSit').onchange=e=>{S.sit=e.target.value;render();};
+$('fTime').onchange=e=>{S.time=e.target.value;$('wRange').hidden=S.time!=='w';render();};
+const wopts=A.weeks.map(w=>`<option value="${w}">${w}</option>`).join('');
+$('fFrom').innerHTML=wopts; $('fTo').innerHTML=wopts; $('fFrom').value=S.from; $('fTo').value=S.to;
+$('fFrom').onchange=e=>{S.from=+e.target.value; if(S.from>S.to){S.to=S.from;$('fTo').value=S.to;} render();};
+$('fTo').onchange=e=>{S.to=+e.target.value; if(S.to<S.from){S.from=S.to;$('fFrom').value=S.from;} render();};
+$('fTeam').innerHTML='<option value="">— highlight a team —</option>'+A.teams.map(t=>`<option value="${t}">${t} · ${NAMES[t]}</option>`).join('');
+$('fTeam').onchange=e=>{S.team=e.target.value;render();};
+const thru=new Date(A.through+'T12:00:00');
+$('sub').textContent=`Every number built from nflverse play-by-play through ${thru.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} (Weeks ${A.weeks[0]}–${A.weeks[A.weeks.length-1]}). Pick a side, play type, situation and time window; click any column to sort. Green = top 8, red = bottom 8 for that side.`;
+$('note').innerHTML=`<b>How it's built.</b> Plays = runs and dropbacks (sacks and scrambles count as dropbacks); no kneels, spikes, 2-pt tries or penalty-only snaps. EPA, success (EPA &gt; 0), CPOE and PROE use nflverse's models — the same play-by-play feed that powers nfelo and rbsdm. Blitz, play action, screens, box count and motion come from FTN's free charting (via nflverse), charted through Week ${A.ftn_weeks[A.ftn_weeks.length-1]}; blitz = one or more blitzers beyond the base rush, and blitz rates use charted dropbacks only. <b>*Pressure rate is a proxy</b> (sack, QB hit or scramble on a dropback): true pressure rates (Sumer, PFF, NGS) aren't in any free play-level feed, so read it as relative, not as the same number those sites show. "Last N games" uses each team's own last N games, so byes don't shrink the sample. Faded rows = small sample for that filter. Defense columns show what opponents did against that defense; rank 1 = best defense. In the team profile, faded rows have fewer than 20 plays. Garbage time = 2nd-half snaps with a 17+ point margin, or 14+ in the last 10 minutes. Points per drive and red zone count from each drive's start; end-of-half kneel drives are left out.`;
+render();
+</script></body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football Megadash</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@500;600&display=swap">
+<style>
+/* Layout: slim top bar with tool tabs; each tool runs full-height in its own frame below */
+:root{--bg:#f3f4f2;--panel:#ffffff;--ink:#18212b;--muted:#5f6b76;--line:#dde1e3;--accent:#1f4e79;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#11161c;--panel:#18202a;--ink:#e6eaee;--muted:#93a0ac;--line:#2a3440;--accent:#7fb2e5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11161c;--panel:#18202a;--ink:#e6eaee;--muted:#93a0ac;--line:#2a3440;--accent:#7fb2e5;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--display);font-weight:700;font-size:1.35rem;letter-spacing:.02em;white-space:nowrap}
+.brand span{color:var(--accent)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{font:600 12.5px var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-decoration:none;padding:7px 12px;border-radius:8px}
+nav a:hover{color:var(--ink);background:var(--bg)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--panel)}
+nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{flex:1;min-height:0;position:relative}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div class="brand">Football <span>Megadash</span></div>
+<nav aria-label="Tools">
+  <a href="#efficiency" data-t="efficiency">Recaps</a>
+  <a href="#stats" data-t="stats">Stats</a>
+  <a href="#seasongrid" data-t="seasongrid">Ratings/Spreads</a>
+  <a href="#spots" data-t="spots">Spot Finder</a>
+</nav></header>
+<main id="main"></main>
+<script>
+const TOOLS={efficiency:'efficiency.html',stats:'stats.html',seasongrid:'seasongrid.html',spots:'spots.html'};
+const frames={};
+function syncTheme(f){try{const t=document.documentElement.getAttribute('data-theme');const r=f.contentDocument&&f.contentDocument.documentElement;if(!r)return;if(t)r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');}catch(e){}}
+function show(t){
+  if(!TOOLS[t]) t='efficiency';
+  if(!frames[t]){const f=document.createElement('iframe');f.src=TOOLS[t];f.title=t;f.addEventListener('load',()=>syncTheme(f));document.getElementById('main').appendChild(f);frames[t]=f;}
+  for(const k in frames) frames[k].hidden=k!==t;
+  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.t===t?'page':'false'));
+}
+new MutationObserver(()=>Object.values(frames).forEach(syncTheme)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script></body></html>
